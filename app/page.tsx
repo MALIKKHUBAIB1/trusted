@@ -11,8 +11,8 @@ import { projects, cities, faqs, aboutImage } from "@/lib/data";
 function SectionHead({ kicker, title, sub }: { kicker: string; title: React.ReactNode; sub?: string }) {
   return (
     <Reveal>
-      <p className="text-xs font-bold uppercase tracking-[0.4em] text-[#c9a24b]">{kicker}</p>
-      <h2 className="mt-3 font-[family-name:var(--font-display)] text-3xl font-bold leading-tight text-[#f5efe3] sm:text-5xl">{title}</h2>
+      <p className="text-[11px] font-bold uppercase tracking-[0.34em] text-[#c9a24b] sm:text-xs sm:tracking-[0.4em]">{kicker}</p>
+      <h2 className="head-settle mt-3 font-[family-name:var(--font-display)] text-[1.85rem] font-bold leading-[1.15] sm:leading-tight text-[#f5efe3] sm:text-5xl">{title}</h2>
       {sub && <p className="mt-4 max-w-2xl leading-relaxed text-[#b8ab90]">{sub}</p>}
       <div className="gold-line mt-6 w-40" />
     </Reveal>
@@ -72,7 +72,7 @@ export default function Home() {
       <section id="about" className="mx-auto grid max-w-7xl scroll-mt-36 items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
         <Reveal>
           <div className="img-zoom relative overflow-hidden rounded-3xl border border-[#c9a24b]/25">
-            <Image src={aboutImage} alt="Premium home interior" width={1200} height={900} className="h-[420px] w-full object-cover" />
+            <Image src={aboutImage} alt="Premium home interior" width={1200} height={900} className="h-[300px] w-full object-cover sm:h-[420px]" />
             <div className="absolute bottom-4 left-4 flex items-center gap-3 rounded-2xl bg-black/75 px-4 py-3 backdrop-blur">
               <Image src="/logo-icon.png" alt="" width={80} height={62} className="h-11 w-auto rounded object-cover" />
               <div><p className="font-[family-name:var(--font-display)] font-bold text-[#ecd28a]">TrustBuild Estates</p>
@@ -89,7 +89,7 @@ export default function Home() {
                 <li key={x} className="flex gap-3 text-[#e6dcc4]"><Check className="mt-0.5 shrink-0 text-[#c9a24b]" size={19} />{x}</li>
               ))}
             </ul>
-            <div className="mt-9 grid grid-cols-3 gap-6 border-t border-white/10 pt-7 text-center sm:text-left">
+            <div className="mt-8 grid grid-cols-3 gap-3 border-t border-white/10 pt-6 text-center sm:mt-9 sm:gap-6 sm:pt-7 sm:text-left">
               <div><p className="font-[family-name:var(--font-display)] text-3xl font-bold text-[#ecd28a]"><Counter value={projects.length} /></p><p className="mt-1 text-xs text-[#b8ab90]">Sample listings live</p></div>
               <div><p className="font-[family-name:var(--font-display)] text-3xl font-bold text-[#ecd28a]"><Counter value={cities.length} /></p><p className="mt-1 text-xs text-[#b8ab90]">Regions covered</p></div>
               <div><p className="font-[family-name:var(--font-display)] text-3xl font-bold text-[#ecd28a]"><Counter value={4} /></p><p className="mt-1 text-xs text-[#b8ab90]">Property categories</p></div>
@@ -112,7 +112,7 @@ export default function Home() {
                 <div className="card-lift rounded-2xl border border-[#c9a24b]/30 bg-black/60 p-6 backdrop-blur">
                   <MapPin className="text-[#c9a24b]" size={24} />
                   <p className="mt-3 font-[family-name:var(--font-display)] text-lg font-bold text-[#f5efe3]">{x}</p>
-                  <Link href="/projects?city=YEIDA" className="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-[#ecd28a]">View sample listings <ArrowRight size={15} /></Link>
+                  <Link href="/projects?city=YEIDA" className="mt-1 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#ecd28a]">View sample listings <ArrowRight size={15} /></Link>
                 </div>
               </Reveal>
             ))}
@@ -132,9 +132,9 @@ export default function Home() {
 
       {/* amenities marquee */}
       <section className="overflow-hidden border-y border-[#c9a24b]/20 bg-[#100e0b] py-10">
-        <div className="marquee-track flex w-max gap-14 pr-14">
+        <div className="marquee-track flex w-max gap-9 pr-9 sm:gap-14 sm:pr-14">
           {[...AMENITIES, ...AMENITIES].map((a, i) => (
-            <span key={i} className="marquee-item flex items-center gap-3 whitespace-nowrap font-[family-name:var(--font-display)] text-xl text-[#d8cdb2]">
+            <span key={i} className="marquee-item flex items-center gap-2.5 whitespace-nowrap font-[family-name:var(--font-display)] text-lg sm:gap-3 sm:text-xl text-[#d8cdb2]">
               <a.icon className="text-[#c9a24b]" size={24} />{a.label}
             </span>
           ))}
@@ -190,9 +190,9 @@ export default function Home() {
           <div className="mt-8 space-y-3">
             {cities.map((c, i) => (
               <Reveal key={c} delay={i * 110} variant="left">
-                <Link href={`/projects?city=${encodeURIComponent(c)}`} className="card-lift flex items-center justify-between rounded-2xl border border-white/10 bg-[#141210] px-6 py-5">
+                <Link href={`/projects?city=${encodeURIComponent(c)}`} className="card-lift flex min-h-[64px] items-center justify-between gap-3 rounded-2xl border border-white/10 bg-[#141210] px-5 py-4 active:scale-[.99] sm:px-6 sm:py-5">
                   <span className="flex items-center gap-3 font-[family-name:var(--font-display)] text-xl font-bold text-[#f5efe3]"><MapPin className="text-[#c9a24b]" />{c}</span>
-                  <span className="text-sm text-[#b8ab90]">{projects.filter((p) => p.city === c).length} sample listings →</span>
+                  <span className="shrink-0 text-xs text-[#b8ab90] sm:text-sm">{projects.filter((p) => p.city === c).length} sample listings →</span>
                 </Link>
               </Reveal>
             ))}

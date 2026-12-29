@@ -24,8 +24,8 @@ export default function Contact() {
       <div className="mt-12 grid items-start gap-12 lg:grid-cols-2">
         <div className="space-y-5">
           <Reveal>
-            <div className="flex items-center gap-5 rounded-3xl border border-[#c9a24b]/25 bg-[#100e0b] p-6">
-              <Image src="/logo.png" alt="TrustBuild Estates" width={400} height={330} className="h-24 w-auto rounded-xl object-cover" />
+            <div className="flex flex-col items-center gap-4 rounded-3xl border border-[#c9a24b]/25 bg-[#100e0b] p-6 text-center sm:flex-row sm:gap-5 sm:text-left">
+              <Image src="/logo.png" alt="TrustBuild Estates" width={400} height={330} className="h-28 w-auto rounded-xl object-cover sm:h-24" />
               <div>
                 <p className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#ecd28a]">TrustBuild Estates</p>
                 <p className="mt-1 text-sm text-[#b8ab90]">Building Trust, Creating Homes</p>

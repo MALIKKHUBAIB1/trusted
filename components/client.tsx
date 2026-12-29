@@ -151,13 +151,18 @@ export function DetailSubNav({ items }: { items: { id: string; label: string }[]
     items.forEach(({ id }) => { const el = document.getElementById(id); if (el) io.observe(el); });
     return () => io.disconnect();
   }, [items]);
+  const navRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    navRef.current?.querySelector(`[data-pill="${active}"]`)
+      ?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+  }, [active]);
   return (
     <nav aria-label="Project sections"
-      className="no-print sticky top-[72px] z-30 mx-auto mt-10 w-full max-w-7xl overflow-x-auto px-4 py-2 no-scrollbar sm:px-6">
-      <div className="pill-shell mx-auto flex w-max max-w-full gap-1.5 overflow-x-auto rounded-full p-1.5 no-scrollbar">
+      className="no-print sticky top-[60px] z-30 mx-auto mt-6 w-full max-w-7xl px-3 py-2 sm:top-[72px] sm:mt-10 sm:px-6">
+      <div ref={navRef} className="pill-shell pill-fade no-scrollbar mx-auto flex w-max max-w-full gap-1.5 overflow-x-auto rounded-full p-1.5">
         {items.map(({ id, label }) => (
-          <a key={id} href={`#${id}`}
-            className={`pill-link whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${
+          <a key={id} href={`#${id}`} data-pill={id}
+            className={`pill-link flex min-h-[44px] flex-none items-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${
               active === id ? "btn-gold" : "border border-[#c9a24b]/35 text-[#d8cdb2] hover:border-[#c9a24b] hover:text-[#ecd28a]"}`}>
             {label}
           </a>
@@ -208,28 +213,28 @@ export function Header() {
     <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? "bg-black/90 backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,0,.6)]" : "bg-gradient-to-b from-black/80 to-transparent"}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 sm:px-6">
         <Link href="/" onClick={goHome} className="flex items-center gap-3" aria-label="TrustBuild Estates home">
-          <Image src="/logo-icon.png" alt="TrustBuild Estates logo" width={120} height={92} className="h-12 w-auto rounded-md object-cover sm:h-14" priority />
+          <Image src="/logo-icon.png" alt="TrustBuild Estates logo" width={120} height={92} className="h-10 w-auto rounded-md object-cover sm:h-14" priority />
           <span className="leading-tight">
-            <span className="block font-[family-name:var(--font-display)] text-lg font-bold tracking-wide text-[#ecd28a] sm:text-xl">TRUSTBUILD</span>
+            <span className="block font-[family-name:var(--font-display)] text-base font-bold tracking-wide text-[#ecd28a] sm:text-xl">TRUSTBUILD</span>
             <span className="block text-[10px] tracking-[0.45em] text-[#b8ab90]">ESTATES</span>
           </span>
         </Link>
         <nav className="hidden items-center gap-8 md:flex">
           {NAV.map(([label, href]) => (
-            <Link key={href} href={href} onClick={href === "/" ? goHome : undefined} className="group relative text-sm font-medium text-[#f5efe3]/85 transition hover:text-[#ecd28a]">
+            <Link key={href} href={href} onClick={href === "/" ? goHome : undefined} className="group relative inline-flex min-h-[44px] items-center text-sm font-medium text-[#f5efe3]/85 transition hover:text-[#ecd28a]">
               {label}<span className="absolute -bottom-1 left-0 h-px w-0 bg-[#c9a24b] transition-all duration-300 group-hover:w-full" />
             </Link>
           ))}
           <Link href="/contact" className="btn-gold rounded-full px-5 py-2.5 text-sm font-bold">Free Consultation</Link>
         </nav>
-        <button onClick={() => setOpen(!open)} className="rounded-lg border border-[#c9a24b]/40 p-2 text-[#ecd28a] md:hidden" aria-label="Menu">
+        <button onClick={() => setOpen(!open)} className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#c9a24b]/40 text-[#ecd28a] md:hidden" aria-label="Menu">
           {open ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
       {open && (
         <nav className="menu-in border-t border-[#c9a24b]/20 bg-black/95 px-6 py-4 md:hidden">
           {NAV.map(([label, href]) => (
-            <Link key={href} href={href} onClick={href === "/" ? goHome : () => setOpen(false)} className="block py-3 text-base text-[#f5efe3]">{label}</Link>
+            <Link key={href} href={href} onClick={href === "/" ? goHome : () => setOpen(false)} className="flex min-h-[48px] items-center text-base text-[#f5efe3]">{label}</Link>
           ))}
           <Link href="/contact" onClick={() => setOpen(false)} className="btn-gold mt-2 block rounded-full px-5 py-3 text-center font-bold">Free Consultation</Link>
         </nav>
@@ -243,7 +248,7 @@ export function Footer() {
     <footer className="border-t border-[#c9a24b]/20 bg-[#070605]">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
         <div className="md:col-span-2">
-          <Image src="/logo.png" alt="TrustBuild Estates" width={400} height={330} className="h-28 w-auto rounded-xl object-cover" />
+          <Image src="/logo.png" alt="TrustBuild Estates" width={400} height={330} className="h-24 w-auto rounded-xl object-cover sm:h-28" />
           <p className="mt-4 max-w-md text-sm leading-relaxed text-[#b8ab90]">
             Building Trust, Creating Homes. TrustBuild Estates helps you discover residential, commercial and plot
             opportunities across Greater Noida, YEIDA and Noida — with a transparent, end-to-end process.
@@ -264,7 +269,7 @@ export function Footer() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/5 py-5 text-center text-xs text-[#b8ab90]/70">
+      <div className="border-t border-white/5 px-16 py-5 text-center sm:px-4 text-xs text-[#b8ab90]/70">
         © {new Date().getFullYear()} TrustBuild Estates. Sample website — real contact details, RERA and project data to be added before launch.
       </div>
     </footer>
@@ -273,10 +278,10 @@ export function Footer() {
 
 export function StickyCTA() {
   return (
-    <div className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-[#c9a24b]/30 bg-black/92 backdrop-blur md:hidden">
-      <a href="#enquire" className="flex items-center justify-center gap-1.5 py-3.5 text-sm font-semibold text-[#ecd28a]"><Phone size={16} /> Call</a>
-      <Link href="/contact" className="btn-gold flex items-center justify-center gap-1.5 py-3.5 text-sm font-bold">Enquire Now</Link>
-      <a href="#enquire" className="flex items-center justify-center gap-1.5 py-3.5 text-sm font-semibold text-[#ecd28a]"><MessageCircle size={16} /> WhatsApp</a>
+    <div className="sticky-cta no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-[#c9a24b]/30 bg-black/92 backdrop-blur md:hidden">
+      <a href="#enquire" className="flex min-h-[52px] items-center justify-center gap-1.5 py-3.5 text-sm font-semibold text-[#ecd28a] active:bg-white/5"><Phone size={16} /> Call</a>
+      <Link href="/contact" className="btn-gold flex min-h-[52px] items-center justify-center gap-1.5 py-3.5 text-sm font-bold">Enquire Now</Link>
+      <a href="#enquire" className="flex min-h-[52px] items-center justify-center gap-1.5 py-3.5 text-sm font-semibold text-[#ecd28a] active:bg-white/5"><MessageCircle size={16} /> WhatsApp</a>
     </div>
   );
 }
@@ -285,7 +290,7 @@ export function StickyCTA() {
 export function ProjectCard({ p }: { p: Project }) {
   return (
     <Link href={`/projects/${p.slug}`} className="card-lift img-zoom group block overflow-hidden rounded-2xl border border-white/10 bg-[#141210]">
-      <div className="relative h-56 overflow-hidden">
+      <div className="relative h-52 overflow-hidden sm:h-56">
         <Image src={p.image} alt={p.name} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover" />
         <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
         <span className="absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-[11px] font-bold tracking-wide text-[#ecd28a] ring-1 ring-[#c9a24b]/50">{p.status}</span>
@@ -318,8 +323,31 @@ const SLIDES = [
   { img: "photo-1568605114967-8130f3a36994", kicker: "Plots", title: "Land that grows with the city" },
   { img: "photo-1512917774080-9991f1c4c750", kicker: "Investment", title: "Opportunities, evaluated honestly" },
 ];
+const PARTICLES = [
+  [8, 72, 3, 0], [16, 38, 2, 1.4], [24, 82, 4, .6], [33, 26, 2, 2.1], [42, 64, 3, .3],
+  [52, 18, 2, 1.8], [61, 78, 4, .9], [69, 34, 2, 2.6], [77, 58, 3, .2], [85, 22, 2, 1.2],
+  [91, 70, 3, 2.3], [47, 88, 2, 1.6], [12, 54, 2, 2.9], [96, 44, 2, .8],
+] as const;
 export function Hero() {
   const [i, setI] = useState(0);
+  const heroRef = useRef<HTMLElement>(null);
+  const touchX = useRef<number | null>(null);
+  useEffect(() => {
+    const el = heroRef.current; if (!el) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const y = Math.min(window.scrollY, el.offsetHeight);
+        el.style.setProperty("--hero-shift", `${y * 0.16}px`);
+        el.style.setProperty("--hero-fade", `${Math.max(0, 1 - y / (el.offsetHeight * 0.85))}`);
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
+  }, []);
   const router = useRouter();
   const [city, setCity] = useState(""); const [type, setType] = useState(""); const [bhk, setBhk] = useState("");
   useEffect(() => {
@@ -333,8 +361,15 @@ export function Hero() {
     router.push(`/projects?${q.toString()}`);
   };
   return (
-    <section className="relative overflow-hidden">
-      <div className="relative h-[92svh] min-h-[620px]">
+    <section ref={heroRef} className="hero-parallax relative overflow-hidden"
+      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+      onTouchEnd={(e) => {
+        if (touchX.current === null) return;
+        const dx = e.changedTouches[0].clientX - touchX.current;
+        if (Math.abs(dx) > 48) setI((v) => (v + (dx < 0 ? 1 : SLIDES.length - 1)) % SLIDES.length);
+        touchX.current = null;
+      }}>
+      <div className="relative h-[100svh] min-h-[600px] sm:h-[92svh] sm:min-h-[620px]">
         {SLIDES.map((s, idx) => (
           <div key={s.kicker} className={`absolute inset-0 transition-opacity duration-[1400ms] ${idx === i ? "opacity-100" : "opacity-0"}`}>
             <Image src={`/images/${s.img}.jpg`} alt="" fill priority={idx === 0}
@@ -342,24 +377,29 @@ export function Hero() {
           </div>
         ))}
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-[#0a0908]" />
-        <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-center px-4 pt-24 sm:px-6">
+        <div className="pointer-events-none absolute inset-0 z-[5]" aria-hidden>
+          {PARTICLES.map(([x, y, s, d], k) => (
+            <span key={k} className="gold-particle" style={{ left: `${x}%`, top: `${y}%`, width: s, height: s, animationDelay: `${d}s` }} />
+          ))}
+        </div>
+        <div className="hero-content relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-center px-4 pb-16 pt-20 sm:px-6 sm:pb-0 sm:pt-24">
           <div className="fade-up">
-            <p className="text-xs font-bold uppercase tracking-[0.4em] text-[#ecd28a]">Residential • Commercial • Plots • Investment</p>
+            <p className="text-[11px] font-bold uppercase leading-relaxed tracking-[0.32em] text-[#ecd28a] sm:text-xs sm:tracking-[0.4em]">Residential • Commercial • Plots • Investment</p>
             <p className="mt-2 text-sm text-[#d8cdb2]">Greater Noida · YEIDA · Noida</p>
           </div>
           <div key={i}>
-          <h1 className="fade-up d1 mt-6 max-w-3xl font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.08] sm:text-6xl lg:text-7xl">
+          <h1 className="fade-up d1 mt-6 max-w-3xl font-[family-name:var(--font-display)] text-[2.45rem] font-bold leading-[1.06] sm:text-6xl lg:text-7xl">
             <span className="gold-text">{SLIDES[i].kicker}</span>
             <span className="mt-2 block text-[#f5efe3]">{SLIDES[i].title}</span>
           </h1>
-          <p className="fade-up d2 mt-5 max-w-xl text-base leading-relaxed text-[#e6dcc4] sm:text-lg">
+          <p className="fade-up d2 mt-4 max-w-xl text-[15px] leading-relaxed text-[#e6dcc4] sm:mt-5 sm:text-lg">
             Building Trust, Creating Homes. Verified options, transparent process and end-to-end assistance —
             from shortlist to site visit to booking.
           </p>
           </div>
-          <div className="fade-up d3 mt-8 max-w-3xl rounded-2xl border border-[#c9a24b]/35 bg-black/65 p-3 backdrop-blur-md">
-            <div className="grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
-              <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="City" className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-[#f5efe3]">
+          <div className="fade-up d3 mt-6 max-w-3xl rounded-2xl border border-[#c9a24b]/35 bg-black/65 p-2.5 backdrop-blur-md sm:mt-8 sm:p-3">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
+              <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="City" className="col-span-2 rounded-xl sm:col-span-1 border border-white/15 bg-white/5 px-4 py-3 text-sm text-[#f5efe3]">
                 <option value="">All Locations</option>{cities.map((c) => <option key={c}>{c}</option>)}
               </select>
               <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Property type" className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-[#f5efe3]">
@@ -368,16 +408,18 @@ export function Hero() {
               <select value={bhk} onChange={(e) => setBhk(e.target.value)} aria-label="BHK" className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-[#f5efe3]">
                 <option value="">Any BHK</option>{[2, 3, 4, 5].map((b) => <option key={b} value={b}>{b} BHK</option>)}
               </select>
-              <button onClick={search} className="btn-gold flex items-center justify-center gap-2 rounded-xl px-6 py-3 font-bold"><Search size={18} /> Search</button>
+              <button onClick={search} className="btn-gold col-span-2 flex min-h-[48px] items-center justify-center gap-2 rounded-xl px-6 py-3 font-bold sm:col-span-1"><Search size={18} /> Search</button>
             </div>
           </div>
-          <div className="fade-up d4 mt-8 flex items-center gap-4">
+          <div className="fade-up d4 mt-5 flex items-center gap-4 sm:mt-8">
             <span className="font-[family-name:var(--font-display)] text-lg text-[#ecd28a]">0{i + 1} <span className="text-[#b8ab90]">/ 04</span></span>
             <div className="flex gap-2">
               {SLIDES.map((s, idx) => (
                 <button key={s.kicker} onClick={() => setI(idx)} aria-label={`Slide ${idx + 1}: ${s.kicker}`}
-                  className={`relative h-1.5 overflow-hidden rounded-full transition-all duration-500 ${idx === i ? "w-14 bg-white/25" : "w-5 bg-white/30 hover:bg-white/60"}`}>
-                  {idx === i && <span key={i} className="progress-fill absolute inset-0 rounded-full bg-[#c9a24b]" />}
+                  className="flex h-11 items-center">
+                  <span className={`relative block h-1.5 overflow-hidden rounded-full transition-all duration-500 ${idx === i ? "w-14 bg-white/25" : "w-5 bg-white/30"}`}>
+                    {idx === i && <span key={i} className="progress-fill absolute inset-0 rounded-full bg-[#c9a24b]" />}
+                  </span>
                 </button>
               ))}
             </div>
@@ -396,10 +438,13 @@ export function TopPicks() {
   const track = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
+  const [activeCard, setActiveCard] = useState(0);
   const updateArrows = () => {
     const el = track.current; if (!el) return;
     setCanPrev(el.scrollLeft > 8);
     setCanNext(el.scrollLeft < el.scrollWidth - el.clientWidth - 8);
+    const card = el.querySelector<HTMLElement>("[data-card]");
+    if (card) setActiveCard(Math.min(list.length - 1, Math.round(el.scrollLeft / (card.offsetWidth + 16))));
   };
   useEffect(() => {
     const el = track.current; if (!el) return;
@@ -417,10 +462,10 @@ export function TopPicks() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <div className="flex flex-wrap gap-2.5">
+        <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           {cats.map((c) => (
             <button key={c} onClick={() => setCat(c)}
-              className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-300 ${cat === c ? "btn-gold" : "border border-[#c9a24b]/35 text-[#d8cdb2] hover:border-[#c9a24b] hover:text-[#ecd28a]"}`}>
+              className={`flex min-h-[44px] flex-none items-center rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-300 active:scale-95 ${cat === c ? "btn-gold" : "border border-[#c9a24b]/35 text-[#d8cdb2] hover:border-[#c9a24b] hover:text-[#ecd28a]"}`}>
               {c === "All" ? "All Properties" : c === "Plot" ? "Plots" : c + "s"}
             </button>
           ))}
@@ -431,15 +476,20 @@ export function TopPicks() {
         </div>
       </div>
       <div key={cat} ref={track} onScroll={updateArrows}
-        className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth px-4 pb-2 sm:-mx-6 sm:px-6">
+        className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-2 sm:-mx-6 sm:mt-8 sm:gap-6 sm:px-6">
         {list.map((p, idx) => (
-          <div key={p.slug} data-card className="fade-up w-[85%] shrink-0 snap-start sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
+          <div key={p.slug} data-card className="fade-up w-[82%] shrink-0 snap-start sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
             style={{ animationDelay: `${idx * 90}ms` }}>
             <ProjectCard p={p} />
           </div>
         ))}
       </div>
-      <p className="mt-6 text-xs text-[#b8ab90]/80">{SAMPLE_NOTE} Prices are on request. Swipe or use the arrows to see more.</p>
+      <div className="mt-4 flex items-center justify-center gap-1.5 sm:hidden" aria-hidden>
+        {list.map((p, idx) => (
+          <span key={p.slug} className={`h-1.5 rounded-full transition-all duration-500 ${idx === activeCard ? "w-7 bg-[#c9a24b]" : "w-1.5 bg-white/25"}`} />
+        ))}
+      </div>
+      <p className="mt-4 text-xs text-[#b8ab90]/80 sm:mt-6">{SAMPLE_NOTE} Prices are on request. Swipe or use the arrows to see more.</p>
     </div>
   );
 }
@@ -465,9 +515,9 @@ export function EnquiryForm({ projectName = "", kind = "Enquiry" }: { projectNam
       <p className="mt-2 text-sm text-[#b8ab90]">Your {kind.toLowerCase()} request{projectName ? ` for ${projectName}` : ""} has been recorded. Our team will reach out shortly. <span className="block pt-1 text-xs">(Demo mode: saved in this browser; live delivery needs a backend.)</span></p>
     </div>
   );
-  const field = "w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-[#f5efe3] placeholder:text-[#b8ab90]/70 transition";
+  const field = "w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 text-base sm:py-3 sm:text-sm text-[#f5efe3] placeholder:text-[#b8ab90]/70 transition";
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-[#c9a24b]/30 bg-[#141210]/90 p-6 sm:p-8" noValidate>
+    <form onSubmit={submit} className="rounded-2xl border border-[#c9a24b]/30 bg-[#141210]/90 p-5 sm:p-8" noValidate>
       <div className="mb-4 flex items-center gap-3"><Image src="/logo-icon.png" alt="TrustBuild Estates" width={80} height={62} className="h-11 w-auto rounded object-cover" /><span className="text-xs font-bold uppercase tracking-[0.3em] text-[#c9a24b]">TrustBuild Estates</span></div>
       <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#f5efe3]">
         {kind === "Callback" ? "Request a Callback" : kind === "Consultation" ? "Book a Free Consultation" : "Enquire Now"}
@@ -498,11 +548,11 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
     <div className="space-y-3">
       {items.map((f, i) => (
         <div key={f.q} className={`accordion-row overflow-hidden rounded-2xl border border-white/10 bg-[#141210] ${open === i ? "open" : ""}`}>
-          <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left font-semibold text-[#f5efe3]">
+          <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i} className="flex min-h-[56px] w-full items-center justify-between gap-4 px-5 py-4 text-left font-semibold sm:px-6 sm:py-5 text-[#f5efe3]">
             {f.q}<span className="accordion-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#c9a24b]/50 text-[#c9a24b]"><Plus size={17} /></span>
           </button>
           <div className="grid transition-all duration-500" style={{ gridTemplateRows: open === i ? "1fr" : "0fr" }}>
-            <div className="overflow-hidden"><p className="px-6 pb-6 text-sm leading-relaxed text-[#b8ab90]">{f.a}</p></div>
+            <div className="overflow-hidden"><p className="px-5 pb-5 text-sm leading-relaxed sm:px-6 sm:pb-6 text-[#b8ab90]">{f.a}</p></div>
           </div>
         </div>
       ))}

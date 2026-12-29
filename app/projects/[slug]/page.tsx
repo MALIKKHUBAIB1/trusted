@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MapPin, BedDouble, Maximize, Building2, Check, Phone, MessageCircle, ChevronRight } from "lucide-react";
+import { MapPin, BedDouble, Maximize, Building2, Check, ChevronRight } from "lucide-react";
 import { projects, SAMPLE_NOTE } from "@/lib/data";
 import { Reveal, EnquiryForm, ProjectCard, DetailSubNav } from "@/components/client";
 import { Gallery, VirtualTour, BrochureButton, FloorPlans, EmiCalculator, SpecsAccordion, Walkthrough } from "@/components/detail";
@@ -37,8 +37,8 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
   return (
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-28 sm:px-6 md:pb-20">
       <nav className="fade-up flex flex-wrap items-center gap-1.5 text-sm text-[#b8ab90]">
-        <Link href="/" className="hover:text-[#ecd28a]">Home</Link><ChevronRight size={14} />
-        <Link href="/projects" className="hover:text-[#ecd28a]">Projects</Link><ChevronRight size={14} />
+        <Link href="/" className="inline-flex min-h-[40px] items-center hover:text-[#ecd28a]">Home</Link><ChevronRight size={14} />
+        <Link href="/projects" className="inline-flex min-h-[40px] items-center hover:text-[#ecd28a]">Projects</Link><ChevronRight size={14} />
         <span className="text-[#ecd28a]">{p.name}</span>
       </nav>
 
@@ -53,7 +53,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
           <p className="mt-3 flex items-center gap-2 text-[#d8cdb2]"><MapPin size={18} className="text-[#c9a24b]" />{p.location}</p>
           <p className="mt-2 max-w-2xl text-[#b8ab90]">{p.tagline}</p>
         </div>
-        <div className="flex flex-wrap gap-3">
+        <div className="flex w-full gap-3 sm:w-auto">
           <VirtualTour p={p} /><BrochureButton p={p} />
         </div>
       </div>
@@ -62,7 +62,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
 
       {/* key facts */}
       <Reveal className="mt-8">
-        <div className="grid grid-cols-2 gap-4 rounded-3xl border border-[#c9a24b]/25 bg-[#100e0b] p-6 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 rounded-3xl border border-[#c9a24b]/25 bg-[#100e0b] p-5 sm:gap-4 sm:p-6 lg:grid-cols-4">
           {[
             [Building2, "Project Type", p.type],
             [BedDouble, "Configurations", p.bhk[0] > 0 ? p.bhk.join(", ") + " BHK" : p.configurations[0].type],
@@ -91,8 +91,8 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
         { id: "enquire", label: "Enquire" },
       ]} />
 
-      <div className="mt-10 grid gap-14 lg:grid-cols-[1fr_380px]">
-        <div className="min-w-0 space-y-16">
+      <div className="mt-8 grid gap-10 sm:mt-10 lg:grid-cols-[1fr_380px] lg:gap-14">
+        <div className="min-w-0 space-y-12 sm:space-y-16">
           <section id="overview" className="scroll-mt-36">
             <Head kicker="Overview" title="About this project" />
             <Reveal delay={100}><p className="mt-6 leading-relaxed text-[#d8cdb2]">{p.overview}</p>
@@ -105,7 +105,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
           <section id="configurations" className="scroll-mt-36">
             <Head kicker="Configurations" title="Homes & pricing" />
             <Reveal delay={100}>
-              <div className="mt-6 overflow-x-auto rounded-3xl border border-white/10">
+              <div className="table-scroll no-scrollbar mt-6 overflow-x-auto rounded-3xl border border-white/10">
                 <table className="w-full min-w-[520px] text-left text-sm">
                   <thead className="bg-[#c9a24b]/15 text-[#ecd28a]"><tr>
                     <th className="px-5 py-4 font-bold">Type</th><th className="px-5 py-4 font-bold">Configuration</th>
@@ -118,7 +118,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
                         <td className="px-5 py-4 text-[#d8cdb2]">{c.bhk > 0 ? `${c.bhk} BHK` : "—"}</td>
                         <td className="px-5 py-4 text-[#d8cdb2]">{c.size}</td>
                         <td className="px-5 py-4 font-semibold text-[#ecd28a]">{c.price}</td>
-                        <td className="px-5 py-4"><a href="#enquire" className="font-semibold text-[#ecd28a] hover:underline">Enquire →</a></td>
+                        <td className="px-5 py-4"><a href="#enquire" className="inline-flex min-h-[44px] items-center font-semibold text-[#ecd28a] hover:underline">Enquire →</a></td>
                       </tr>
                     ))}
                   </tbody>
@@ -180,20 +180,14 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
       </div>
 
       {similar.length > 0 && (
-        <section className="mt-20">
+        <section className="mt-14 sm:mt-20">
           <Head kicker="Keep Exploring" title="Similar sample properties" />
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3">
             {similar.map((x, i) => <Reveal key={x.slug} delay={i * 100}><ProjectCard p={x} /></Reveal>)}
           </div>
         </section>
       )}
 
-      {/* sticky mobile CTA for this project */}
-      <div className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-[#c9a24b]/30 bg-black/92 backdrop-blur md:hidden">
-        <a href="#enquire" className="flex items-center justify-center gap-1.5 py-3.5 text-sm font-semibold text-[#ecd28a]"><Phone size={16} /> Call</a>
-        <a href="#enquire" className="btn-gold flex items-center justify-center py-3.5 text-sm font-bold">Enquire Now</a>
-        <a href="#enquire" className="flex items-center justify-center gap-1.5 py-3.5 text-sm font-semibold text-[#ecd28a]"><MessageCircle size={16} /> WhatsApp</a>
-      </div>
     </div>
   );
 }

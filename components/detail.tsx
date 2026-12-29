@@ -7,6 +7,7 @@ import type { Project } from "@/lib/data";
 
 export function Gallery({ p }: { p: Project }) {
   const [open, setOpen] = useState(-1);
+  const touchX = useRef<number | null>(null);
   useEffect(() => {
     if (open < 0) return;
     const onKey = (e: KeyboardEvent) => {
@@ -21,21 +22,21 @@ export function Gallery({ p }: { p: Project }) {
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-3">
-        <button onClick={() => setOpen(0)} className="img-zoom group relative h-72 overflow-hidden rounded-3xl sm:col-span-2 sm:h-[460px]">
+        <button onClick={() => setOpen(0)} className="img-zoom group relative h-64 overflow-hidden rounded-3xl active:scale-[.99] sm:col-span-2 sm:h-[460px]">
           <Image src={p.gallery[0]} alt={p.name} fill sizes="(max-width:768px) 100vw, 66vw" className="kenburns object-cover" priority />
           <span className="absolute bottom-4 right-4 flex items-center gap-1.5 rounded-full bg-black/70 px-3.5 py-1.5 text-xs font-semibold text-[#ecd28a]"><Expand size={14} /> View Gallery</span>
           <span className="caption-overlay absolute bottom-4 left-4 rounded-full bg-black/70 px-3.5 py-1.5 text-xs font-semibold text-[#f5efe3] ring-1 ring-[#c9a24b]/40">{p.name} · Sample imagery</span>
         </button>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-1">
           {p.gallery.slice(1, 3).map((g, i) => (
-            <button key={g} onClick={() => setOpen(i + 1)} className="img-zoom group relative h-36 overflow-hidden rounded-3xl sm:h-[224px]">
+            <button key={g} onClick={() => setOpen(i + 1)} className="img-zoom group relative h-32 overflow-hidden rounded-3xl active:scale-[.98] sm:h-[224px]">
               <Image src={g} alt={`${p.name} view ${i + 2}`} fill sizes="(max-width:768px) 50vw, 33vw" className="object-cover" />
               <span className="caption-overlay absolute bottom-3 left-3 rounded-full bg-black/70 px-3 py-1 text-[11px] font-semibold text-[#ecd28a]">View {i + 2}</span>
             </button>
           ))}
         </div>
       </div>
-      <div className="mt-3 flex gap-3 overflow-x-auto pb-1">
+      <div className="no-scrollbar -mx-4 mt-3 flex gap-3 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
         {p.gallery.map((g, i) => (
           <button key={g + i} onClick={() => setOpen(i)} className="relative h-20 w-28 shrink-0 overflow-hidden rounded-xl ring-1 ring-white/10 transition hover:ring-[#c9a24b]">
             <Image src={g} alt="" fill sizes="112px" className="object-cover" />
@@ -43,15 +44,22 @@ export function Gallery({ p }: { p: Project }) {
         ))}
       </div>
       {open >= 0 && (
-        <div className="overlay-in fixed inset-0 z-[70] flex items-center justify-center bg-black/94 p-4" onClick={() => setOpen(-1)} role="dialog" aria-label="Gallery">
-          <button className="absolute right-5 top-5 rounded-full border border-[#c9a24b]/50 p-2.5 text-[#ecd28a]" aria-label="Close"><X /></button>
-          <button className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-[#c9a24b]/50 p-2.5 text-[#ecd28a] sm:left-6" aria-label="Previous"
+        <div className="overlay-in fixed inset-0 z-[70] flex items-center justify-center bg-black/94 p-3 sm:p-4" onClick={() => setOpen(-1)} role="dialog" aria-label="Gallery"
+          onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+          onTouchEnd={(e) => {
+            if (touchX.current === null) return;
+            const dx = e.changedTouches[0].clientX - touchX.current;
+            if (Math.abs(dx) > 42) setOpen((open + (dx < 0 ? 1 : p.gallery.length - 1)) % p.gallery.length);
+            touchX.current = null;
+          }}>
+          <button className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[#c9a24b]/50 bg-black/60 text-[#ecd28a]" aria-label="Close"><X /></button>
+          <button className="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#c9a24b]/50 bg-black/60 text-[#ecd28a] sm:left-6" aria-label="Previous"
             onClick={(e) => { e.stopPropagation(); setOpen((open - 1 + p.gallery.length) % p.gallery.length); }}><ChevronLeft /></button>
-          <div key={open} className="lightbox-in relative h-[76vh] w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
+          <div key={open} className="lightbox-in relative h-[72svh] w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
             <Image src={p.gallery[open]} alt={p.name} fill sizes="100vw" className="rounded-2xl object-contain" />
-            <p className="absolute -bottom-9 left-0 text-sm text-[#b8ab90]">{open + 1} / {p.gallery.length} · Sample imagery · Use ← → keys</p>
+            <p className="absolute bottom-3 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-black/70 px-4 py-1.5 text-xs text-[#e6dcc4]">{open + 1} / {p.gallery.length} · Sample imagery · Swipe</p>
           </div>
-          <button className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-[#c9a24b]/50 p-2.5 text-[#ecd28a] sm:right-6" aria-label="Next"
+          <button className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#c9a24b]/50 bg-black/60 text-[#ecd28a] sm:right-6" aria-label="Next"
             onClick={(e) => { e.stopPropagation(); setOpen((open + 1) % p.gallery.length); }}><ChevronRight /></button>
         </div>
       )}
@@ -63,12 +71,12 @@ export function VirtualTour({ p }: { p: Project }) {
   const [open, setOpen] = useState(false);
   return (
     <>
-      <button onClick={() => setOpen(true)} className="btn-gold flex items-center gap-2 rounded-full px-6 py-3 font-bold"><Play size={18} /> Virtual Tour</button>
+      <button onClick={() => setOpen(true)} className="btn-gold flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-bold sm:flex-none sm:px-6 sm:text-base"><Play size={18} /> Virtual Tour</button>
       {open && (
         <div className="overlay-in fixed inset-0 z-[70] flex items-center justify-center bg-black/94 p-4" onClick={() => setOpen(false)} role="dialog" aria-label="Virtual tour">
           <button className="absolute right-5 top-5 rounded-full border border-[#c9a24b]/50 p-2.5 text-[#ecd28a]" aria-label="Close"><X /></button>
           <div className="modal-pop w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
-            <div className="relative h-[62vh] overflow-hidden rounded-3xl">
+            <div className="relative h-[58svh] overflow-hidden rounded-3xl sm:h-[62vh]">
               <Image src={p.gallery[1] || p.image} alt="Sample virtual tour" fill sizes="100vw" className="pan360 object-cover" />
               <span className="absolute left-4 top-4 rounded-full bg-black/70 px-3.5 py-1.5 text-xs font-bold text-[#ecd28a]">SAMPLE VIRTUAL TOUR</span>
             </div>
@@ -82,7 +90,7 @@ export function VirtualTour({ p }: { p: Project }) {
 
 export function BrochureButton({ p }: { p: Project }) {
   return (
-    <Link href={`/brochure/${p.slug}`} target="_blank" className="flex items-center gap-2 rounded-full border border-[#c9a24b]/60 px-6 py-3 font-bold text-[#ecd28a] transition hover:bg-[#c9a24b]/10">
+    <Link href={`/brochure/${p.slug}`} target="_blank" className="flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full border border-[#c9a24b]/60 px-4 py-3 text-sm font-bold text-[#ecd28a] transition hover:bg-[#c9a24b]/10 active:scale-[.98] sm:flex-none sm:px-6 sm:text-base">
       <Download size={18} /> Download Brochure
     </Link>
   );
@@ -93,7 +101,7 @@ function PlanCard({ p, c }: { p: Project; c: Project["configurations"][number] }
     ? [["Plot Area", "60%"], ["Green / Setback", "25%"], ["Parking Court", "15%"]]
     : [["Living / Dining", "34%"], ["Bedrooms", `${Math.min(42, 14 + c.bhk * 7)}%`], ["Kitchen", "10%"], ["Balconies", "9%"], ["Baths & Utility", "9%"]];
   return (
-    <div className="grid h-full gap-6 rounded-3xl border border-white/10 bg-[#100e0b] p-6 sm:grid-cols-2 sm:p-8">
+    <div className="grid h-full gap-5 rounded-3xl border border-white/10 bg-[#100e0b] p-5 sm:grid-cols-2 sm:gap-6 sm:p-8">
       <svg viewBox="0 0 400 300" className="w-full self-center rounded-2xl bg-[#171410]" role="img" aria-label="Schematic sample floor plan">
         <rect x="18" y="18" width="364" height="264" fill="none" stroke="#c9a24b" strokeWidth="3" />
         <rect x="18" y="18" width="200" height="150" fill="#c9a24b22" stroke="#c9a24b" />
@@ -151,7 +159,7 @@ export function FloorPlans({ p }: { p: Project }) {
         <div className="flex flex-wrap gap-2.5">
           {filters.map((f) => (
             <button key={f} onClick={() => setFilter(f)}
-              className={`pill-link rounded-full px-5 py-2.5 text-sm font-semibold ${filter === f ? "btn-gold" : "border border-[#c9a24b]/35 text-[#d8cdb2] hover:border-[#c9a24b] hover:text-[#ecd28a]"}`}>
+              className={`pill-link flex min-h-[44px] flex-none items-center rounded-full px-5 py-2.5 text-sm font-semibold active:scale-95 ${filter === f ? "btn-gold" : "border border-[#c9a24b]/35 text-[#d8cdb2] hover:border-[#c9a24b] hover:text-[#ecd28a]"}`}>
               {f === "All" ? "All Plans" : f}
             </button>
           ))}
@@ -162,9 +170,9 @@ export function FloorPlans({ p }: { p: Project }) {
         </div>
       </div>
       <div key={filter} ref={track} onScroll={update}
-        className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth px-4 pb-2 sm:-mx-6 sm:px-6">
+        className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-2 sm:-mx-6 sm:gap-6 sm:px-6">
         {list.map((c, i) => (
-          <div key={i} data-plan className="fade-up w-[92%] shrink-0 snap-start lg:w-[calc(50%-12px)]" style={{ animationDelay: `${i * 100}ms` }}>
+          <div key={i} data-plan className="fade-up w-[88%] shrink-0 snap-start lg:w-[calc(50%-12px)]" style={{ animationDelay: `${i * 100}ms` }}>
             <PlanCard p={p} c={c} />
           </div>
         ))}
@@ -187,20 +195,20 @@ export function SpecsAccordion({ p }: { p: Project }) {
       {rows.map(([title, items], i) => (
         <div key={title} className={`accordion-row ${i > 0 ? "border-t border-white/8" : ""} ${open === i ? "open" : ""}`}>
           <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}
-            className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left">
+            className="flex min-h-[60px] w-full items-center justify-between gap-4 px-5 py-4 text-left sm:px-6 sm:py-5">
             <span className="font-[family-name:var(--font-display)] text-lg font-bold text-[#f5efe3]">{title}</span>
             <span className="accordion-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#c9a24b]/50 text-[#c9a24b]"><Plus size={17} /></span>
           </button>
           <div className="grid transition-all duration-500" style={{ gridTemplateRows: open === i ? "1fr" : "0fr" }}>
             <div className="overflow-hidden">
-              <ul className="grid gap-x-8 gap-y-2.5 px-6 pb-6 text-sm text-[#d8cdb2] sm:grid-cols-2">
+              <ul className="grid gap-x-8 gap-y-2.5 px-5 pb-5 sm:px-6 sm:pb-6 text-sm text-[#d8cdb2] sm:grid-cols-2">
                 {items.map((x) => <li key={x} className="flex gap-2.5"><span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#c9a24b]" />{x}</li>)}
               </ul>
             </div>
           </div>
         </div>
       ))}
-      <p className="border-t border-white/8 px-6 py-4 text-xs text-[#b8ab90]/80">Sample specifications — final details as per approved project documents.</p>
+      <p className="border-t border-white/8 px-5 py-4 sm:px-6 text-xs text-[#b8ab90]/80">Sample specifications — final details as per approved project documents.</p>
     </div>
   );
 }
@@ -218,7 +226,7 @@ export function Walkthrough({ p }: { p: Project }) {
   return (
     <>
       <button onClick={() => setOpen(true)} aria-label="Play sample walkthrough"
-        className="img-zoom group relative block h-72 w-full overflow-hidden rounded-3xl border border-[#c9a24b]/25 text-left sm:h-96">
+        className="img-zoom group relative block h-60 w-full overflow-hidden rounded-3xl border border-[#c9a24b]/25 text-left active:scale-[.99] sm:h-96">
         <Image src={p.gallery[1] || p.image} alt={`${p.name} walkthrough poster`} fill sizes="(max-width:1024px) 100vw, 66vw" className="object-cover" />
         <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10" />
         <span className="absolute left-5 top-5 rounded-full bg-black/70 px-3.5 py-1.5 text-xs font-bold text-[#ecd28a] ring-1 ring-[#c9a24b]/40">SAMPLE WALKTHROUGH</span>
@@ -231,7 +239,7 @@ export function Walkthrough({ p }: { p: Project }) {
         <div className="overlay-in fixed inset-0 z-[70] flex items-center justify-center bg-black/94 p-4" onClick={() => setOpen(false)} role="dialog" aria-label="Walkthrough video">
           <button className="absolute right-5 top-5 rounded-full border border-[#c9a24b]/50 p-2.5 text-[#ecd28a]" aria-label="Close"><X /></button>
           <div className="modal-pop w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
-            <div className="relative h-[62vh] overflow-hidden rounded-3xl">
+            <div className="relative h-[58svh] overflow-hidden rounded-3xl sm:h-[62vh]">
               <Image src={p.gallery[1] || p.image} alt="Sample walkthrough" fill sizes="100vw" className="pan360 object-cover" />
               <span className="absolute left-4 top-4 rounded-full bg-black/70 px-3.5 py-1.5 text-xs font-bold text-[#ecd28a]">SAMPLE WALKTHROUGH</span>
             </div>
@@ -261,7 +269,7 @@ export function EmiCalculator() {
     </div>
   );
   return (
-    <div className="rounded-3xl border border-[#c9a24b]/30 bg-[#100e0b] p-6 sm:p-8">
+    <div className="rounded-3xl border border-[#c9a24b]/30 bg-[#100e0b] p-5 sm:p-8">
       <h3 className="flex items-center gap-2.5 font-[family-name:var(--font-display)] text-2xl font-bold text-[#f5efe3]">
         <Calculator className="text-[#c9a24b]" /> EMI Calculator
       </h3>
