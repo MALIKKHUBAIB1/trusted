@@ -1,0 +1,327 @@
+"use client";
+import Link from "next/link";
+import Image from "next/image";
+import { useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
+import {
+  MapPin, BedDouble, Maximize, Building2, Phone, MessageCircle, Menu, X,
+  ChevronDown, Search, ShieldCheck, BadgeCheck, Handshake, KeyRound, ArrowRight, CheckCircle2,
+} from "lucide-react";
+import { projects, cities, types, SAMPLE_NOTE, type Project } from "@/lib/data";
+
+/* ---------- scroll reveal ---------- */
+export function Reveal({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.classList.add("in"); io.disconnect(); } }, { threshold: 0.12 });
+    io.observe(el); return () => io.disconnect();
+  }, []);
+  return <div ref={ref} className={`reveal ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
+}
+
+/* ---------- animated counter ---------- */
+export function Counter({ value, suffix = "" }: { value: number; suffix?: string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    let raf = 0;
+    const io = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return; io.disconnect();
+      const start = performance.now();
+      const tick = (t: number) => {
+        const p = Math.min(1, (t - start) / 1600);
+        setN(Math.round(value * (1 - Math.pow(1 - p, 3))));
+        if (p < 1) raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }, { threshold: 0.4 });
+    io.observe(el); return () => { io.disconnect(); cancelAnimationFrame(raf); };
+  }, [value]);
+  return <span ref={ref}>{n}{suffix}</span>;
+}
+
+/* ---------- header / footer ---------- */
+const NAV = [["Home", "/"], ["Projects", "/projects"], ["About", "/about"], ["Contact", "/contact"]] as const;
+export function Header() {
+  const [open, setOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const f = () => setScrolled(window.scrollY > 24);
+    f(); window.addEventListener("scroll", f, { passive: true });
+    return () => window.removeEventListener("scroll", f);
+  }, []);
+  return (
+    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? "bg-black/90 backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,0,.6)]" : "bg-gradient-to-b from-black/80 to-transparent"}`}>
+      <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 sm:px-6">
+        <Link href="/" className="flex items-center gap-3" aria-label="TrustBuild Estates home">
+          <Image src="/logo-icon.png" alt="TrustBuild Estates logo" width={120} height={92} className="h-12 w-auto rounded-md object-cover sm:h-14" priority />
+          <span className="leading-tight">
+            <span className="block font-[family-name:var(--font-display)] text-lg font-bold tracking-wide text-[#ecd28a] sm:text-xl">TRUSTBUILD</span>
+            <span className="block text-[10px] tracking-[0.45em] text-[#b8ab90]">ESTATES</span>
+          </span>
+        </Link>
+        <nav className="hidden items-center gap-8 md:flex">
+          {NAV.map(([label, href]) => (
+            <Link key={href} href={href} className="group relative text-sm font-medium text-[#f5efe3]/85 transition hover:text-[#ecd28a]">
+              {label}<span className="absolute -bottom-1 left-0 h-px w-0 bg-[#c9a24b] transition-all duration-300 group-hover:w-full" />
+            </Link>
+          ))}
+          <Link href="/contact" className="btn-gold rounded-full px-5 py-2.5 text-sm font-bold">Free Consultation</Link>
+        </nav>
+        <button onClick={() => setOpen(!open)} className="rounded-lg border border-[#c9a24b]/40 p-2 text-[#ecd28a] md:hidden" aria-label="Menu">
+          {open ? <X size={22} /> : <Menu size={22} />}
+        </button>
+      </div>
+      {open && (
+        <nav className="border-t border-[#c9a24b]/20 bg-black/95 px-6 py-4 md:hidden">
+          {NAV.map(([label, href]) => (
+            <Link key={href} href={href} onClick={() => setOpen(false)} className="block py-3 text-base text-[#f5efe3]">{label}</Link>
+          ))}
+          <Link href="/contact" onClick={() => setOpen(false)} className="btn-gold mt-2 block rounded-full px-5 py-3 text-center font-bold">Free Consultation</Link>
+        </nav>
+      )}
+    </header>
+  );
+}
+
+export function Footer() {
+  return (
+    <footer className="border-t border-[#c9a24b]/20 bg-[#070605]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
+        <div className="md:col-span-2">
+          <Image src="/logo.png" alt="TrustBuild Estates" width={400} height={330} className="h-28 w-auto rounded-xl object-cover" />
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-[#b8ab90]">
+            Building Trust, Creating Homes. TrustBuild Estates helps you discover residential, commercial and plot
+            opportunities across Greater Noida, YEIDA and Noida — with a transparent, end-to-end process.
+          </p>
+          <p className="mt-3 text-xs text-[#b8ab90]/70">Listings shown are sample listings until real project data is published.</p>
+        </div>
+        <div>
+          <h4 className="font-[family-name:var(--font-display)] text-lg text-[#ecd28a]">Explore</h4>
+          <ul className="mt-4 space-y-2 text-sm text-[#b8ab90]">
+            {NAV.map(([l, h]) => <li key={h}><Link className="transition hover:text-[#ecd28a]" href={h}>{l}</Link></li>)}
+          </ul>
+        </div>
+        <div>
+          <h4 className="font-[family-name:var(--font-display)] text-lg text-[#ecd28a]">Property Types</h4>
+          <ul className="mt-4 space-y-2 text-sm text-[#b8ab90]">
+            {types.map((t) => <li key={t}><Link className="transition hover:text-[#ecd28a]" href={`/projects?type=${t}`}>{t === "Plot" ? "Plots" : t + "s"}</Link></li>)}
+            <li><Link className="transition hover:text-[#ecd28a]" href="/projects">Investment Options</Link></li>
+          </ul>
+        </div>
+      </div>
+      <div className="border-t border-white/5 py-5 text-center text-xs text-[#b8ab90]/70">
+        © {new Date().getFullYear()} TrustBuild Estates. Sample website — real contact details, RERA and project data to be added before launch.
+      </div>
+    </footer>
+  );
+}
+
+export function StickyCTA() {
+  return (
+    <div className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-[#c9a24b]/30 bg-black/92 backdrop-blur md:hidden">
+      <a href="#enquire" className="flex items-center justify-center gap-1.5 py-3.5 text-sm font-semibold text-[#ecd28a]"><Phone size={16} /> Call</a>
+      <Link href="/contact" className="btn-gold flex items-center justify-center gap-1.5 py-3.5 text-sm font-bold">Enquire Now</Link>
+      <a href="#enquire" className="flex items-center justify-center gap-1.5 py-3.5 text-sm font-semibold text-[#ecd28a]"><MessageCircle size={16} /> WhatsApp</a>
+    </div>
+  );
+}
+
+/* ---------- project card ---------- */
+export function ProjectCard({ p }: { p: Project }) {
+  return (
+    <Link href={`/projects/${p.slug}`} className="card-lift img-zoom group block overflow-hidden rounded-2xl border border-white/10 bg-[#141210]">
+      <div className="relative h-56 overflow-hidden">
+        <Image src={p.image} alt={p.name} fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent" />
+        <span className="absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-[11px] font-bold tracking-wide text-[#ecd28a] ring-1 ring-[#c9a24b]/50">{p.status}</span>
+        <span className="absolute right-3 top-3 rounded-full bg-[#c9a24b] px-3 py-1 text-[11px] font-bold text-black">Sample Listing</span>
+        <span className="absolute bottom-3 left-3 flex items-center gap-1 text-sm text-white"><MapPin size={15} className="text-[#ecd28a]" />{p.location}</span>
+      </div>
+      <div className="p-5">
+        <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#c9a24b]">{p.type} · {p.city}</p>
+        <h3 className="mt-1.5 font-[family-name:var(--font-display)] text-xl font-bold text-[#f5efe3] transition group-hover:text-[#ecd28a]">{p.name}</h3>
+        <p className="mt-1 line-clamp-2 text-sm text-[#b8ab90]">{p.tagline}</p>
+        <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 border-t border-white/8 pt-4 text-[13px] text-[#d8cdb2]">
+          {p.bhk[0] > 0 && <span className="flex items-center gap-1.5"><BedDouble size={15} className="text-[#c9a24b]" />{p.bhk.join(", ")} BHK</span>}
+          <span className="flex items-center gap-1.5"><Maximize size={15} className="text-[#c9a24b]" />{p.configurations[0].size}</span>
+          <span className="flex items-center gap-1.5"><Building2 size={15} className="text-[#c9a24b]" />{p.totalUnits}</span>
+        </div>
+        <div className="mt-4 flex items-center justify-between">
+          <span className="font-semibold text-[#ecd28a]">Price on request</span>
+          <span className="flex items-center gap-1 text-sm font-semibold text-[#f5efe3] transition group-hover:gap-2.5 group-hover:text-[#ecd28a]">View Details <ArrowRight size={16} /></span>
+        </div>
+      </div>
+    </Link>
+  );
+}
+
+/* ---------- hero slider + search ---------- */
+const SLIDES = [
+  { img: "photo-1613490493576-7fde63acd811", kicker: "Residential", title: "Homes crafted around your life" },
+  { img: "photo-1486406146926-c627a92ad1ab", kicker: "Commercial", title: "Spaces where business grows" },
+  { img: "photo-1568605114967-8130f3a36994", kicker: "Plots", title: "Land that grows with the city" },
+  { img: "photo-1512917774080-9991f1c4c750", kicker: "Investment", title: "Opportunities, evaluated honestly" },
+];
+export function Hero() {
+  const [i, setI] = useState(0);
+  const router = useRouter();
+  const [city, setCity] = useState(""); const [type, setType] = useState(""); const [bhk, setBhk] = useState("");
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const t = setInterval(() => setI((v) => (v + 1) % SLIDES.length), 5200);
+    return () => clearInterval(t);
+  }, []);
+  const search = () => {
+    const q = new URLSearchParams();
+    if (city) q.set("city", city); if (type) q.set("type", type); if (bhk) q.set("bhk", bhk);
+    router.push(`/projects?${q.toString()}`);
+  };
+  return (
+    <section className="relative overflow-hidden">
+      <div className="relative h-[92svh] min-h-[620px]">
+        {SLIDES.map((s, idx) => (
+          <div key={s.kicker} className={`absolute inset-0 transition-opacity duration-[1400ms] ${idx === i ? "opacity-100" : "opacity-0"}`}>
+            <Image src={`/images/${s.img}.jpg`} alt="" fill priority={idx === 0}
+              sizes="100vw" className={`object-cover ${idx === i ? "kenburns" : ""}`} />
+          </div>
+        ))}
+        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-[#0a0908]" />
+        <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-center px-4 pt-24 sm:px-6">
+          <div className="fade-up flex items-center gap-4">
+            <video src="/logo-animation.mp4" poster="/logo-poster.jpg" autoPlay muted loop playsInline
+              className="floaty hidden h-28 w-28 rounded-2xl object-cover ring-1 ring-[#c9a24b]/50 sm:block" aria-label="TrustBuild Estates logo animation" />
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.4em] text-[#ecd28a]">Residential • Commercial • Plots • Investment</p>
+              <p className="mt-2 text-sm text-[#d8cdb2]">Greater Noida · YEIDA · Noida</p>
+            </div>
+          </div>
+          <h1 key={i} className="fade-up d1 mt-6 max-w-3xl font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.08] sm:text-6xl lg:text-7xl">
+            <span className="gold-text">{SLIDES[i].kicker}</span>
+            <span className="mt-2 block text-[#f5efe3]">{SLIDES[i].title}</span>
+          </h1>
+          <p className="fade-up d2 mt-5 max-w-xl text-base leading-relaxed text-[#e6dcc4] sm:text-lg">
+            Building Trust, Creating Homes. Verified options, transparent process and end-to-end assistance —
+            from shortlist to site visit to booking.
+          </p>
+          <div className="fade-up d3 mt-8 max-w-3xl rounded-2xl border border-[#c9a24b]/35 bg-black/65 p-3 backdrop-blur-md">
+            <div className="grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
+              <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="City" className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-[#f5efe3]">
+                <option value="">All Locations</option>{cities.map((c) => <option key={c}>{c}</option>)}
+              </select>
+              <select value={type} onChange={(e) => setType(e.target.value)} aria-label="Property type" className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-[#f5efe3]">
+                <option value="">All Types</option>{types.map((t) => <option key={t}>{t}</option>)}
+              </select>
+              <select value={bhk} onChange={(e) => setBhk(e.target.value)} aria-label="BHK" className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-[#f5efe3]">
+                <option value="">Any BHK</option>{[2, 3, 4, 5].map((b) => <option key={b} value={b}>{b} BHK</option>)}
+              </select>
+              <button onClick={search} className="btn-gold flex items-center justify-center gap-2 rounded-xl px-6 py-3 font-bold"><Search size={18} /> Search</button>
+            </div>
+          </div>
+          <div className="fade-up d4 mt-8 flex items-center gap-4">
+            <span className="font-[family-name:var(--font-display)] text-lg text-[#ecd28a]">0{i + 1} <span className="text-[#b8ab90]">/ 04</span></span>
+            <div className="flex gap-2">
+              {SLIDES.map((s, idx) => (
+                <button key={s.kicker} onClick={() => setI(idx)} aria-label={`Slide ${idx + 1}: ${s.kicker}`}
+                  className={`h-1.5 rounded-full transition-all duration-500 ${idx === i ? "w-12 bg-[#c9a24b]" : "w-5 bg-white/30 hover:bg-white/60"}`} />
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------- top picks filter ---------- */
+export function TopPicks() {
+  const [cat, setCat] = useState("All");
+  const cats = ["All", ...types];
+  const list = projects.filter((p) => cat === "All" || p.type === cat).slice(0, 6);
+  return (
+    <div>
+      <div className="flex flex-wrap gap-2.5">
+        {cats.map((c) => (
+          <button key={c} onClick={() => setCat(c)}
+            className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-300 ${cat === c ? "btn-gold" : "border border-[#c9a24b]/35 text-[#d8cdb2] hover:border-[#c9a24b] hover:text-[#ecd28a]"}`}>
+            {c === "All" ? "All Properties" : c === "Plot" ? "Plots" : c + "s"}
+          </button>
+        ))}
+      </div>
+      <div key={cat} className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {list.map((p, idx) => <Reveal key={p.slug} delay={idx * 90}><ProjectCard p={p} /></Reveal>)}
+      </div>
+      <p className="mt-6 text-xs text-[#b8ab90]/80">{SAMPLE_NOTE} Prices are on request.</p>
+    </div>
+  );
+}
+
+/* ---------- enquiry / callback form ---------- */
+export function EnquiryForm({ projectName = "", kind = "Enquiry" }: { projectName?: string; kind?: "Enquiry" | "Callback" | "Consultation" }) {
+  const [form, setForm] = useState({ name: "", phone: "", email: "", message: "", time: "" });
+  const [err, setErr] = useState(""); const [done, setDone] = useState(false);
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (form.name.trim().length < 2) return setErr("Please enter your name.");
+    if (!/^[+\d][\d\s-]{9,14}$/.test(form.phone.trim())) return setErr("Please enter a valid phone number.");
+    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) return setErr("Please enter a valid email address.");
+    const leads = JSON.parse(localStorage.getItem("trustbuild_leads") || "[]");
+    leads.push({ ...form, kind, project: projectName || "General", at: new Date().toISOString() });
+    localStorage.setItem("trustbuild_leads", JSON.stringify(leads));
+    setErr(""); setDone(true);
+  };
+  if (done) return (
+    <div className="fade-up rounded-2xl border border-[#c9a24b]/40 bg-[#141210] p-8 text-center">
+      <CheckCircle2 className="mx-auto text-[#c9a24b]" size={44} />
+      <h3 className="mt-3 font-[family-name:var(--font-display)] text-2xl text-[#ecd28a]">Thank you, {form.name.split(" ")[0]}!</h3>
+      <p className="mt-2 text-sm text-[#b8ab90]">Your {kind.toLowerCase()} request{projectName ? ` for ${projectName}` : ""} has been recorded. Our team will reach out shortly. <span className="block pt-1 text-xs">(Demo mode: saved in this browser; live delivery needs a backend.)</span></p>
+    </div>
+  );
+  const field = "w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-[#f5efe3] placeholder:text-[#b8ab90]/70 transition";
+  return (
+    <form onSubmit={submit} className="rounded-2xl border border-[#c9a24b]/30 bg-[#141210]/90 p-6 sm:p-8" noValidate>
+      <div className="mb-4 flex items-center gap-3"><Image src="/logo-icon.png" alt="TrustBuild Estates" width={80} height={62} className="h-11 w-auto rounded object-cover" /><span className="text-xs font-bold uppercase tracking-[0.3em] text-[#c9a24b]">TrustBuild Estates</span></div>
+      <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#f5efe3]">
+        {kind === "Callback" ? "Request a Callback" : kind === "Consultation" ? "Book a Free Consultation" : "Enquire Now"}
+      </h3>
+      {projectName && <p className="mt-1 text-sm text-[#b8ab90]">for <span className="text-[#ecd28a]">{projectName}</span></p>}
+      <div className="mt-5 grid gap-3.5">
+        <input className={field} placeholder="Your name *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+        <input className={field} placeholder="Phone / WhatsApp number *" inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+        <input className={field} placeholder="Email (optional)" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        {kind === "Callback" && (
+          <select className={field} value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} aria-label="Preferred time">
+            <option value="">Preferred callback time</option><option>Morning</option><option>Afternoon</option><option>Evening</option>
+          </select>
+        )}
+        <textarea className={field} rows={3} placeholder="What are you looking for? (location, budget, BHK…)" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
+        {err && <p className="text-sm text-red-300">{err}</p>}
+        <button className="btn-gold glow-pulse rounded-xl px-6 py-3.5 font-bold">{kind === "Callback" ? "Request Callback" : "Submit Enquiry"}</button>
+        <p className="text-center text-[11px] text-[#b8ab90]/70">No spam. Your details are used only to respond to this enquiry.</p>
+      </div>
+    </form>
+  );
+}
+
+/* ---------- FAQ accordion ---------- */
+export function Faq({ items }: { items: { q: string; a: string }[] }) {
+  const [open, setOpen] = useState(0);
+  return (
+    <div className="space-y-3">
+      {items.map((f, i) => (
+        <div key={f.q} className="overflow-hidden rounded-2xl border border-white/10 bg-[#141210]">
+          <button onClick={() => setOpen(open === i ? -1 : i)} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left font-semibold text-[#f5efe3]">
+            {f.q}<ChevronDown size={20} className={`shrink-0 text-[#c9a24b] transition-transform duration-300 ${open === i ? "rotate-180" : ""}`} />
+          </button>
+          <div className="grid transition-all duration-500" style={{ gridTemplateRows: open === i ? "1fr" : "0fr" }}>
+            <div className="overflow-hidden"><p className="px-6 pb-6 text-sm leading-relaxed text-[#b8ab90]">{f.a}</p></div>
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export { KeyRound };
