@@ -1,23 +1,36 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { X, ChevronLeft, ChevronRight, Play, Download, Calculator, Expand } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { X, ChevronLeft, ChevronRight, Play, Download, Calculator, Expand, Plus } from "lucide-react";
 import type { Project } from "@/lib/data";
 
 export function Gallery({ p }: { p: Project }) {
   const [open, setOpen] = useState(-1);
+  useEffect(() => {
+    if (open < 0) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(-1);
+      if (e.key === "ArrowRight") setOpen((v) => (v + 1) % p.gallery.length);
+      if (e.key === "ArrowLeft") setOpen((v) => (v - 1 + p.gallery.length) % p.gallery.length);
+    };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
+  }, [open, p.gallery.length]);
   return (
     <div>
       <div className="grid gap-3 sm:grid-cols-3">
-        <button onClick={() => setOpen(0)} className="img-zoom relative h-72 overflow-hidden rounded-3xl sm:col-span-2 sm:h-[460px]">
+        <button onClick={() => setOpen(0)} className="img-zoom group relative h-72 overflow-hidden rounded-3xl sm:col-span-2 sm:h-[460px]">
           <Image src={p.gallery[0]} alt={p.name} fill sizes="(max-width:768px) 100vw, 66vw" className="kenburns object-cover" priority />
           <span className="absolute bottom-4 right-4 flex items-center gap-1.5 rounded-full bg-black/70 px-3.5 py-1.5 text-xs font-semibold text-[#ecd28a]"><Expand size={14} /> View Gallery</span>
+          <span className="caption-overlay absolute bottom-4 left-4 rounded-full bg-black/70 px-3.5 py-1.5 text-xs font-semibold text-[#f5efe3] ring-1 ring-[#c9a24b]/40">{p.name} · Sample imagery</span>
         </button>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-1">
           {p.gallery.slice(1, 3).map((g, i) => (
-            <button key={g} onClick={() => setOpen(i + 1)} className="img-zoom relative h-36 overflow-hidden rounded-3xl sm:h-[224px]">
+            <button key={g} onClick={() => setOpen(i + 1)} className="img-zoom group relative h-36 overflow-hidden rounded-3xl sm:h-[224px]">
               <Image src={g} alt={`${p.name} view ${i + 2}`} fill sizes="(max-width:768px) 50vw, 33vw" className="object-cover" />
+              <span className="caption-overlay absolute bottom-3 left-3 rounded-full bg-black/70 px-3 py-1 text-[11px] font-semibold text-[#ecd28a]">View {i + 2}</span>
             </button>
           ))}
         </div>
@@ -30,13 +43,13 @@ export function Gallery({ p }: { p: Project }) {
         ))}
       </div>
       {open >= 0 && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/94 p-4" onClick={() => setOpen(-1)}>
+        <div className="overlay-in fixed inset-0 z-[70] flex items-center justify-center bg-black/94 p-4" onClick={() => setOpen(-1)} role="dialog" aria-label="Gallery">
           <button className="absolute right-5 top-5 rounded-full border border-[#c9a24b]/50 p-2.5 text-[#ecd28a]" aria-label="Close"><X /></button>
           <button className="absolute left-3 top-1/2 -translate-y-1/2 rounded-full border border-[#c9a24b]/50 p-2.5 text-[#ecd28a] sm:left-6" aria-label="Previous"
             onClick={(e) => { e.stopPropagation(); setOpen((open - 1 + p.gallery.length) % p.gallery.length); }}><ChevronLeft /></button>
-          <div className="relative h-[76vh] w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
+          <div key={open} className="lightbox-in relative h-[76vh] w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
             <Image src={p.gallery[open]} alt={p.name} fill sizes="100vw" className="rounded-2xl object-contain" />
-            <p className="absolute -bottom-9 left-0 text-sm text-[#b8ab90]">{open + 1} / {p.gallery.length} · Sample imagery</p>
+            <p className="absolute -bottom-9 left-0 text-sm text-[#b8ab90]">{open + 1} / {p.gallery.length} · Sample imagery · Use ← → keys</p>
           </div>
           <button className="absolute right-3 top-1/2 -translate-y-1/2 rounded-full border border-[#c9a24b]/50 p-2.5 text-[#ecd28a] sm:right-6" aria-label="Next"
             onClick={(e) => { e.stopPropagation(); setOpen((open + 1) % p.gallery.length); }}><ChevronRight /></button>
@@ -52,9 +65,9 @@ export function VirtualTour({ p }: { p: Project }) {
     <>
       <button onClick={() => setOpen(true)} className="btn-gold flex items-center gap-2 rounded-full px-6 py-3 font-bold"><Play size={18} /> Virtual Tour</button>
       {open && (
-        <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/94 p-4" onClick={() => setOpen(false)}>
+        <div className="overlay-in fixed inset-0 z-[70] flex items-center justify-center bg-black/94 p-4" onClick={() => setOpen(false)} role="dialog" aria-label="Virtual tour">
           <button className="absolute right-5 top-5 rounded-full border border-[#c9a24b]/50 p-2.5 text-[#ecd28a]" aria-label="Close"><X /></button>
-          <div className="w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
+          <div className="modal-pop w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
             <div className="relative h-[62vh] overflow-hidden rounded-3xl">
               <Image src={p.gallery[1] || p.image} alt="Sample virtual tour" fill sizes="100vw" className="pan360 object-cover" />
               <span className="absolute left-4 top-4 rounded-full bg-black/70 px-3.5 py-1.5 text-xs font-bold text-[#ecd28a]">SAMPLE VIRTUAL TOUR</span>
@@ -75,57 +88,158 @@ export function BrochureButton({ p }: { p: Project }) {
   );
 }
 
-export function FloorPlans({ p }: { p: Project }) {
-  const [tab, setTab] = useState(0);
-  const c = p.configurations[tab];
+function PlanCard({ p, c }: { p: Project; c: Project["configurations"][number] }) {
   const rooms = c.bhk === 0
     ? [["Plot Area", "60%"], ["Green / Setback", "25%"], ["Parking Court", "15%"]]
     : [["Living / Dining", "34%"], ["Bedrooms", `${Math.min(42, 14 + c.bhk * 7)}%`], ["Kitchen", "10%"], ["Balconies", "9%"], ["Baths & Utility", "9%"]];
   return (
-    <div>
-      <div className="flex flex-wrap gap-2.5">
-        {p.configurations.map((x, i) => (
-          <button key={i} onClick={() => setTab(i)}
-            className={`rounded-full px-5 py-2.5 text-sm font-semibold transition ${tab === i ? "btn-gold" : "border border-[#c9a24b]/35 text-[#d8cdb2] hover:text-[#ecd28a]"}`}>
-            {x.bhk > 0 ? `${x.bhk} BHK` : x.type}
-          </button>
-        ))}
-      </div>
-      <div key={tab} className="fade-up mt-6 grid gap-6 rounded-3xl border border-white/10 bg-[#100e0b] p-6 sm:grid-cols-2 sm:p-8">
-        {/* schematic plan — drawn, not copied */}
-        <svg viewBox="0 0 400 300" className="w-full rounded-2xl bg-[#171410]" role="img" aria-label="Schematic sample floor plan">
-          <rect x="18" y="18" width="364" height="264" fill="none" stroke="#c9a24b" strokeWidth="3" />
-          <rect x="18" y="18" width="200" height="150" fill="#c9a24b22" stroke="#c9a24b" />
-          <rect x="218" y="18" width="164" height="110" fill="#ffffff10" stroke="#b8ab90" />
-          <rect x="218" y="128" width="164" height="92" fill="#c9a24b18" stroke="#b8ab90" />
-          <rect x="18" y="168" width="120" height="114" fill="#ffffff08" stroke="#b8ab90" />
-          <rect x="138" y="168" width="80" height="114" fill="#c9a24b14" stroke="#b8ab90" />
-          <rect x="218" y="220" width="164" height="62" fill="#ffffff08" stroke="#b8ab90" />
-          <text x="118" y="98" fill="#ecd28a" fontSize="15" textAnchor="middle" fontFamily="Georgia">Living / Dining</text>
-          <text x="300" y="78" fill="#f5efe3" fontSize="14" textAnchor="middle" fontFamily="Georgia">{c.bhk > 0 ? "Master Bedroom" : "Build Area"}</text>
-          <text x="300" y="178" fill="#f5efe3" fontSize="14" textAnchor="middle" fontFamily="Georgia">{c.bhk > 1 ? "Bedroom 2" : "Open Court"}</text>
-          <text x="78" y="230" fill="#f5efe3" fontSize="13" textAnchor="middle" fontFamily="Georgia">Kitchen</text>
-          <text x="178" y="230" fill="#f5efe3" fontSize="12" textAnchor="middle" fontFamily="Georgia">Bath</text>
-          <text x="300" y="256" fill="#ecd28a" fontSize="13" textAnchor="middle" fontFamily="Georgia">Balcony / Deck</text>
-        </svg>
-        <div>
-          <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#f5efe3]">
-            {c.bhk > 0 ? `${c.bhk} BHK ${c.type}` : c.type} <span className="text-base font-normal text-[#b8ab90]">— sample layout</span>
-          </h3>
-          <p className="mt-2 text-sm text-[#b8ab90]">Size: {c.size} · {c.price}. Schematic only — actual floor plans will be published with real project documents.</p>
-          <ul className="mt-5 space-y-3">
-            {rooms.map(([r, v]) => (
-              <li key={r}>
-                <div className="flex justify-between text-sm"><span className="text-[#e6dcc4]">{r}</span><span className="text-[#ecd28a]">{v}</span></div>
-                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
-                  <div className="h-full rounded-full bg-gradient-to-r from-[#9a7a2e] to-[#ecd28a] transition-all duration-700" style={{ width: v }} />
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
+    <div className="grid h-full gap-6 rounded-3xl border border-white/10 bg-[#100e0b] p-6 sm:grid-cols-2 sm:p-8">
+      <svg viewBox="0 0 400 300" className="w-full self-center rounded-2xl bg-[#171410]" role="img" aria-label="Schematic sample floor plan">
+        <rect x="18" y="18" width="364" height="264" fill="none" stroke="#c9a24b" strokeWidth="3" />
+        <rect x="18" y="18" width="200" height="150" fill="#c9a24b22" stroke="#c9a24b" />
+        <rect x="218" y="18" width="164" height="110" fill="#ffffff10" stroke="#b8ab90" />
+        <rect x="218" y="128" width="164" height="92" fill="#c9a24b18" stroke="#b8ab90" />
+        <rect x="18" y="168" width="120" height="114" fill="#ffffff08" stroke="#b8ab90" />
+        <rect x="138" y="168" width="80" height="114" fill="#c9a24b14" stroke="#b8ab90" />
+        <rect x="218" y="220" width="164" height="62" fill="#ffffff08" stroke="#b8ab90" />
+        <text x="118" y="98" fill="#ecd28a" fontSize="15" textAnchor="middle" fontFamily="Georgia">Living / Dining</text>
+        <text x="300" y="78" fill="#f5efe3" fontSize="14" textAnchor="middle" fontFamily="Georgia">{c.bhk > 0 ? "Master Bedroom" : "Build Area"}</text>
+        <text x="300" y="178" fill="#f5efe3" fontSize="14" textAnchor="middle" fontFamily="Georgia">{c.bhk > 1 ? "Bedroom 2" : "Open Court"}</text>
+        <text x="78" y="230" fill="#f5efe3" fontSize="13" textAnchor="middle" fontFamily="Georgia">Kitchen</text>
+        <text x="178" y="230" fill="#f5efe3" fontSize="12" textAnchor="middle" fontFamily="Georgia">Bath</text>
+        <text x="300" y="256" fill="#ecd28a" fontSize="13" textAnchor="middle" fontFamily="Georgia">Balcony / Deck</text>
+      </svg>
+      <div>
+        <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#f5efe3]">
+          {c.bhk > 0 ? `${c.bhk} BHK ${c.type}` : c.type} <span className="text-base font-normal text-[#b8ab90]">— sample layout</span>
+        </h3>
+        <p className="mt-2 text-sm text-[#b8ab90]">Size: {c.size} · {c.price}. Schematic only — actual floor plans will be published with real project documents.</p>
+        <ul className="mt-5 space-y-3">
+          {rooms.map(([r, v]) => (
+            <li key={r}>
+              <div className="flex justify-between text-sm"><span className="text-[#e6dcc4]">{r}</span><span className="text-[#ecd28a]">{v}</span></div>
+              <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
+                <div className="bar-grow h-full rounded-full bg-gradient-to-r from-[#9a7a2e] to-[#ecd28a]" style={{ width: v }} />
+              </div>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-5 text-xs text-[#b8ab90]/80">{p.name} · Sample plan</p>
       </div>
     </div>
+  );
+}
+
+export function FloorPlans({ p }: { p: Project }) {
+  const filters = ["All", ...Array.from(new Set(p.configurations.map((c) => (c.bhk > 0 ? `${c.bhk} BHK` : c.type))))];
+  const [filter, setFilter] = useState("All");
+  const list = p.configurations.filter((c) => filter === "All" || (c.bhk > 0 ? `${c.bhk} BHK` : c.type) === filter);
+  const track = useRef<HTMLDivElement>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(true);
+  const update = () => { const el = track.current; if (!el) return;
+    setCanPrev(el.scrollLeft > 8); setCanNext(el.scrollLeft < el.scrollWidth - el.clientWidth - 8); };
+  useEffect(() => { track.current?.scrollTo({ left: 0 }); const t = setTimeout(update, 60);
+    window.addEventListener("resize", update); return () => { clearTimeout(t); window.removeEventListener("resize", update); }; }, [filter]);
+  const move = (dir: 1 | -1) => { const el = track.current; if (!el) return;
+    const card = el.querySelector<HTMLElement>("[data-plan]");
+    el.scrollBy({ left: dir * ((card?.offsetWidth ?? 520) + 24), behavior: "smooth" }); };
+  const arrow = "flex h-11 w-11 items-center justify-center rounded-full border border-[#c9a24b]/45 text-[#ecd28a] transition enabled:hover:bg-[#c9a24b] enabled:hover:text-black disabled:cursor-not-allowed disabled:opacity-30";
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap gap-2.5">
+          {filters.map((f) => (
+            <button key={f} onClick={() => setFilter(f)}
+              className={`pill-link rounded-full px-5 py-2.5 text-sm font-semibold ${filter === f ? "btn-gold" : "border border-[#c9a24b]/35 text-[#d8cdb2] hover:border-[#c9a24b] hover:text-[#ecd28a]"}`}>
+              {f === "All" ? "All Plans" : f}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2.5">
+          <button onClick={() => move(-1)} disabled={!canPrev} aria-label="Previous plan" className={arrow}><ChevronLeft size={20} /></button>
+          <button onClick={() => move(1)} disabled={!canNext} aria-label="Next plan" className={arrow}><ChevronRight size={20} /></button>
+        </div>
+      </div>
+      <div key={filter} ref={track} onScroll={update}
+        className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth px-4 pb-2 sm:-mx-6 sm:px-6">
+        {list.map((c, i) => (
+          <div key={i} data-plan className="fade-up w-[92%] shrink-0 snap-start lg:w-[calc(50%-12px)]" style={{ animationDelay: `${i * 100}ms` }}>
+            <PlanCard p={p} c={c} />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- specifications accordion (Prestige-style +/- rows) ---------- */
+export function SpecsAccordion({ p }: { p: Project }) {
+  const rows: [string, string[]][] = [
+    ["Configurations", p.configurations.map((c) => `${c.type}${c.bhk > 0 ? ` · ${c.bhk} BHK` : ""} — ${c.size} · ${c.price}`)],
+    ["Amenities", p.amenities],
+    ["Connectivity", p.connectivity.map((c) => `${c.place} — ${c.distance}`)],
+    ["Highlights", p.highlights],
+  ];
+  const [open, setOpen] = useState(0);
+  return (
+    <div className="overflow-hidden rounded-3xl border border-white/10 bg-[#100e0b]">
+      {rows.map(([title, items], i) => (
+        <div key={title} className={`accordion-row ${i > 0 ? "border-t border-white/8" : ""} ${open === i ? "open" : ""}`}>
+          <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}
+            className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left">
+            <span className="font-[family-name:var(--font-display)] text-lg font-bold text-[#f5efe3]">{title}</span>
+            <span className="accordion-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#c9a24b]/50 text-[#c9a24b]"><Plus size={17} /></span>
+          </button>
+          <div className="grid transition-all duration-500" style={{ gridTemplateRows: open === i ? "1fr" : "0fr" }}>
+            <div className="overflow-hidden">
+              <ul className="grid gap-x-8 gap-y-2.5 px-6 pb-6 text-sm text-[#d8cdb2] sm:grid-cols-2">
+                {items.map((x) => <li key={x} className="flex gap-2.5"><span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-[#c9a24b]" />{x}</li>)}
+              </ul>
+            </div>
+          </div>
+        </div>
+      ))}
+      <p className="border-t border-white/8 px-6 py-4 text-xs text-[#b8ab90]/80">Sample specifications — final details as per approved project documents.</p>
+    </div>
+  );
+}
+
+/* ---------- walkthrough video poster + modal ---------- */
+export function Walkthrough({ p }: { p: Project }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
+  }, [open]);
+  return (
+    <>
+      <button onClick={() => setOpen(true)} aria-label="Play sample walkthrough"
+        className="img-zoom group relative block h-72 w-full overflow-hidden rounded-3xl border border-[#c9a24b]/25 text-left sm:h-96">
+        <Image src={p.gallery[1] || p.image} alt={`${p.name} walkthrough poster`} fill sizes="(max-width:1024px) 100vw, 66vw" className="object-cover" />
+        <span className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/25 to-black/10" />
+        <span className="absolute left-5 top-5 rounded-full bg-black/70 px-3.5 py-1.5 text-xs font-bold text-[#ecd28a] ring-1 ring-[#c9a24b]/40">SAMPLE WALKTHROUGH</span>
+        <span className="play-btn absolute left-1/2 top-1/2 flex h-20 w-20 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-[#c9a24b] text-black shadow-[0_18px_44px_rgba(0,0,0,.6)]">
+          <Play size={30} className="ml-1" fill="currentColor" />
+        </span>
+        <span className="caption-overlay absolute bottom-5 left-5 font-[family-name:var(--font-display)] text-xl font-bold text-white">Watch the walkthrough</span>
+      </button>
+      {open && (
+        <div className="overlay-in fixed inset-0 z-[70] flex items-center justify-center bg-black/94 p-4" onClick={() => setOpen(false)} role="dialog" aria-label="Walkthrough video">
+          <button className="absolute right-5 top-5 rounded-full border border-[#c9a24b]/50 p-2.5 text-[#ecd28a]" aria-label="Close"><X /></button>
+          <div className="modal-pop w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
+            <div className="relative h-[62vh] overflow-hidden rounded-3xl">
+              <Image src={p.gallery[1] || p.image} alt="Sample walkthrough" fill sizes="100vw" className="pan360 object-cover" />
+              <span className="absolute left-4 top-4 rounded-full bg-black/70 px-3.5 py-1.5 text-xs font-bold text-[#ecd28a]">SAMPLE WALKTHROUGH</span>
+            </div>
+            <p className="mt-4 text-center text-sm text-[#b8ab90]">Sample panoramic preview — a real walkthrough video will play here for live projects.</p>
+          </div>
+        </div>
+      )}
+    </>
   );
 }
 

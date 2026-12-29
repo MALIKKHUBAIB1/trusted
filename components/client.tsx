@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   MapPin, BedDouble, Maximize, Building2, Phone, MessageCircle, Menu, X,
-  ChevronDown, ChevronLeft, ChevronRight, Search, ShieldCheck, BadgeCheck, Handshake, KeyRound, ArrowRight, CheckCircle2,
+  ChevronDown, ChevronLeft, ChevronRight, Search, ArrowUp, Plus, ShieldCheck, BadgeCheck, Handshake, KeyRound, ArrowRight, CheckCircle2,
 } from "lucide-react";
 import { projects, cities, types, SAMPLE_NOTE, type Project } from "@/lib/data";
 
@@ -34,7 +34,14 @@ export function Reveal({ children, className = "", delay = 0, variant = "up" }: 
   return <div ref={ref} className={`reveal ${v} ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
 }
 
-/* ---------- branded intro preloader (once per session) ---------- */
+/* ---------- branded intro preloader (once per session) ----------
+   Prestige-style: gold line-drawn skyline, TB emblem in a glowing
+   eclipse ring, letter-by-letter wordmark reveal on pure black. */
+const SKYLINE =
+  "M4 158 L58 158 L58 104 L78 104 L78 76 L104 76 L104 158 L132 158 L132 58 L146 58 L146 40 L160 40 L160 58 L176 58 L176 158 L206 158 L206 92 L238 92 L238 158 L262 158 L262 34 L278 18 L294 34 L294 158 L322 158 L322 84 L352 84 L352 64 L378 64 L378 158 L404 158 L404 48 L420 48 L420 30 L434 30 L434 48 L452 48 L452 158 L482 158 L482 100 L514 100 L514 158 L540 158 L540 70 L566 70 L566 158 L636 158";
+const WINDOWS =
+  "M68 116 v30 M90 90 v54 M144 72 v72 M158 72 v72 M220 106 v38 M278 52 v92 M336 98 v46 M364 78 v66 M418 62 v82 M438 62 v82 M496 114 v30 M552 84 v60";
+
 export function IntroPreloader() {
   const [state, setState] = useState<"hidden" | "show" | "out">("hidden");
   useEffect(() => {
@@ -45,26 +52,63 @@ export function IntroPreloader() {
     } catch { return; }
     setState("show");
     document.body.style.overflow = "hidden";
-    const t1 = setTimeout(() => setState("out"), 2200);
-    const t2 = setTimeout(() => { setState("hidden"); document.body.style.overflow = ""; }, 2850);
+    const t1 = setTimeout(() => setState("out"), 3050);
+    const t2 = setTimeout(() => { setState("hidden"); document.body.style.overflow = ""; }, 3750);
     return () => { clearTimeout(t1); clearTimeout(t2); document.body.style.overflow = ""; };
   }, []);
   if (state === "hidden") return null;
-  const skip = () => { setState("out"); setTimeout(() => { setState("hidden"); document.body.style.overflow = ""; }, 600); };
+  const skip = () => { setState("out"); setTimeout(() => { setState("hidden"); document.body.style.overflow = ""; }, 650); };
+  const draw = (d: number, dur: number) => ({ "--d": `${d}s`, "--dur": `${dur}s` } as React.CSSProperties);
   return (
     <div className={`no-print fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black ${state === "out" ? "intro-out" : ""}`}
       role="dialog" aria-label="TrustBuild Estates intro">
-      <div className="intro-in flex flex-col items-center px-6">
-        <video src="/logo-animation.mp4" poster="/logo-poster.jpg" autoPlay muted playsInline
-          className="w-[min(420px,82vw)] rounded-3xl object-cover ring-1 ring-[#c9a24b]/40"
-          aria-label="TrustBuild Estates logo animation" />
-        <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.45em] text-[#b8ab90]">Building Trust · Creating Homes</p>
-        <div className="mt-5 h-px w-48 overflow-hidden bg-white/10">
-          <div className="intro-bar h-full bg-[#c9a24b]" />
+      <div className="flex flex-col items-center px-6">
+        {/* TB emblem inside glowing eclipse ring */}
+        <div className="relative h-36 w-36 sm:h-44 sm:w-44">
+          <div className="emblem-glow absolute -inset-10 rounded-full" aria-hidden />
+          <svg viewBox="0 0 160 160" className="relative h-full w-full" fill="none" aria-hidden>
+            <circle cx="80" cy="80" r="62" stroke="rgba(201,162,75,.32)" strokeWidth="1" pathLength={1} className="draw-line" style={draw(0.55, 1.1)} />
+            <circle cx="80" cy="80" r="62" stroke="#ecd28a" strokeWidth="2" strokeLinecap="round"
+              strokeDasharray="64 326" className="ring-arc" />
+            {/* skyline bars rising inside the ring */}
+            <path d="M54 86 V64 M68 86 V50 M82 86 V58 M96 86 V70" stroke="#c9a24b" strokeWidth="3.5" strokeLinecap="round"
+              pathLength={1} className="draw-line" style={draw(0.85, 0.7)} />
+            {/* TB monogram */}
+            <path d="M48 98 H74 M61 98 V124" stroke="#ecd28a" strokeWidth="3.5" strokeLinecap="square"
+              pathLength={1} className="draw-line" style={draw(1.05, 0.6)} />
+            <path d="M86 98 V124 M86 98 H99 C107 98 107 110 99 111 H86 M86 111 H101 C110 111 110 124 101 124 H86"
+              stroke="#ecd28a" strokeWidth="3.5" strokeLinecap="square"
+              pathLength={1} className="draw-line" style={draw(1.2, 0.7)} />
+          </svg>
         </div>
+
+        {/* gold wireframe skyline drawing itself */}
+        <svg viewBox="0 0 640 170" className="-mt-3 w-[min(600px,88vw)]" fill="none" aria-hidden>
+          <path d={SKYLINE} stroke="#c9a24b" strokeWidth="1.6" strokeLinejoin="round"
+            pathLength={1} className="draw-line" style={draw(0.15, 1.5)} />
+          <path d={WINDOWS} stroke="rgba(236,210,138,.5)" strokeWidth="1.2" strokeLinecap="round"
+            pathLength={1} className="draw-line" style={draw(0.9, 0.9)} />
+          <line x1="0" y1="163" x2="640" y2="163" stroke="rgba(201,162,75,.55)" strokeWidth="1"
+            pathLength={1} className="draw-line" style={draw(0.3, 1.3)} />
+        </svg>
+
+        {/* wordmark, letter by letter */}
+        <h2 aria-label="TrustBuild Estates"
+          className="mt-7 pl-[0.18em] text-center font-[family-name:var(--font-display)] text-4xl font-bold tracking-[0.18em] text-[#f0dfae] [text-shadow:0_0_28px_rgba(201,162,75,.35)] sm:text-6xl">
+          {"TRUSTBUILD".split("").map((ch, i) => (
+            <span key={i} aria-hidden className="intro-letter" style={{ animationDelay: `${1.35 + i * 0.055}s` }}>{ch}</span>
+          ))}
+        </h2>
+        <p aria-hidden className="intro-estates mt-3 pl-[0.92em] text-center text-sm font-semibold uppercase text-[#c9a24b] sm:text-base">
+          Estates
+        </p>
+        <div className="intro-rule gold-line mt-6 w-56 sm:w-72" aria-hidden />
+        <p className="intro-tagline mt-5 text-center text-[10px] font-bold uppercase tracking-[0.28em] text-[#b8ab90] sm:text-[11px] sm:tracking-[0.45em]">
+          Building Trust · Creating Homes
+        </p>
       </div>
       <button onClick={skip}
-        className="absolute bottom-8 right-8 rounded-full border border-[#c9a24b]/50 px-5 py-2 text-sm font-semibold text-[#ecd28a] transition hover:bg-[#c9a24b] hover:text-black">
+        className="intro-skip absolute bottom-8 right-8 rounded-full border border-[#c9a24b]/50 px-5 py-2 text-sm font-semibold text-[#ecd28a] transition hover:bg-[#c9a24b] hover:text-black">
         Skip Intro
       </button>
     </div>
@@ -81,7 +125,23 @@ export function EnquireTab() {
   );
 }
 
-/* ---------- project detail scrollspy pill sub-nav ---------- */
+/* ---------- back to top ---------- */
+export function BackToTop() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const f = () => setShow(window.scrollY > 700);
+    f(); window.addEventListener("scroll", f, { passive: true });
+    return () => window.removeEventListener("scroll", f);
+  }, []);
+  return (
+    <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top"
+      className={`back-top btn-gold no-print fixed bottom-20 right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full shadow-[0_12px_30px_rgba(0,0,0,.55)] md:bottom-6 md:right-6 ${show ? "show" : ""}`}>
+      <ArrowUp size={20} />
+    </button>
+  );
+}
+
+/* ---------- scrollspy pill sub-nav (home + project detail) ---------- */
 export function DetailSubNav({ items }: { items: { id: string; label: string }[] }) {
   const [active, setActive] = useState(items[0]?.id);
   useEffect(() => {
@@ -93,11 +153,11 @@ export function DetailSubNav({ items }: { items: { id: string; label: string }[]
   }, [items]);
   return (
     <nav aria-label="Project sections"
-      className="no-print sticky top-[68px] z-30 -mx-4 mt-10 overflow-x-auto bg-[#0a0908]/92 px-4 py-3 backdrop-blur-md no-scrollbar sm:-mx-6 sm:px-6">
-      <div className="flex w-max gap-2">
+      className="no-print sticky top-[72px] z-30 mx-auto mt-10 w-full max-w-7xl overflow-x-auto px-4 py-2 no-scrollbar sm:px-6">
+      <div className="pill-shell mx-auto flex w-max max-w-full gap-1.5 overflow-x-auto rounded-full p-1.5 no-scrollbar">
         {items.map(({ id, label }) => (
           <a key={id} href={`#${id}`}
-            className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-all duration-300 ${
+            className={`pill-link whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${
               active === id ? "btn-gold" : "border border-[#c9a24b]/35 text-[#d8cdb2] hover:border-[#c9a24b] hover:text-[#ecd28a]"}`}>
             {label}
           </a>
@@ -167,7 +227,7 @@ export function Header() {
         </button>
       </div>
       {open && (
-        <nav className="border-t border-[#c9a24b]/20 bg-black/95 px-6 py-4 md:hidden">
+        <nav className="menu-in border-t border-[#c9a24b]/20 bg-black/95 px-6 py-4 md:hidden">
           {NAV.map(([label, href]) => (
             <Link key={href} href={href} onClick={href === "/" ? goHome : () => setOpen(false)} className="block py-3 text-base text-[#f5efe3]">{label}</Link>
           ))}
@@ -193,14 +253,14 @@ export function Footer() {
         <div>
           <h4 className="font-[family-name:var(--font-display)] text-lg text-[#ecd28a]">Explore</h4>
           <ul className="mt-4 space-y-2 text-sm text-[#b8ab90]">
-            {NAV.map(([l, h]) => <li key={h}><Link className="transition hover:text-[#ecd28a]" href={h}>{l}</Link></li>)}
+            {NAV.map(([l, h]) => <li key={h}><Link className="footer-link" href={h}>{l}</Link></li>)}
           </ul>
         </div>
         <div>
           <h4 className="font-[family-name:var(--font-display)] text-lg text-[#ecd28a]">Property Types</h4>
           <ul className="mt-4 space-y-2 text-sm text-[#b8ab90]">
-            {types.map((t) => <li key={t}><Link className="transition hover:text-[#ecd28a]" href={`/projects?type=${t}`}>{t === "Plot" ? "Plots" : t + "s"}</Link></li>)}
-            <li><Link className="transition hover:text-[#ecd28a]" href="/projects">Investment Options</Link></li>
+            {types.map((t) => <li key={t}><Link className="footer-link" href={`/projects?type=${t}`}>{t === "Plot" ? "Plots" : t + "s"}</Link></li>)}
+            <li><Link className="footer-link" href="/projects">Investment Options</Link></li>
           </ul>
         </div>
       </div>
@@ -231,6 +291,7 @@ export function ProjectCard({ p }: { p: Project }) {
         <span className="absolute left-3 top-3 rounded-full bg-black/70 px-3 py-1 text-[11px] font-bold tracking-wide text-[#ecd28a] ring-1 ring-[#c9a24b]/50">{p.status}</span>
         <span className="absolute right-3 top-3 rounded-full bg-[#c9a24b] px-3 py-1 text-[11px] font-bold text-black">Sample Listing</span>
         <span className="absolute bottom-3 left-3 flex items-center gap-1 text-sm text-white"><MapPin size={15} className="text-[#ecd28a]" />{p.location}</span>
+        <span className="caption-overlay absolute bottom-3 right-3 rounded-full bg-black/70 px-3 py-1 text-[11px] font-bold text-[#ecd28a] ring-1 ring-[#c9a24b]/50">View project →</span>
       </div>
       <div className="p-5">
         <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#c9a24b]">{p.type} · {p.city}</p>
@@ -436,9 +497,9 @@ export function Faq({ items }: { items: { q: string; a: string }[] }) {
   return (
     <div className="space-y-3">
       {items.map((f, i) => (
-        <div key={f.q} className="overflow-hidden rounded-2xl border border-white/10 bg-[#141210]">
-          <button onClick={() => setOpen(open === i ? -1 : i)} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left font-semibold text-[#f5efe3]">
-            {f.q}<ChevronDown size={20} className={`shrink-0 text-[#c9a24b] transition-transform duration-300 ${open === i ? "rotate-180" : ""}`} />
+        <div key={f.q} className={`accordion-row overflow-hidden rounded-2xl border border-white/10 bg-[#141210] ${open === i ? "open" : ""}`}>
+          <button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i} className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left font-semibold text-[#f5efe3]">
+            {f.q}<span className="accordion-icon flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#c9a24b]/50 text-[#c9a24b]"><Plus size={17} /></span>
           </button>
           <div className="grid transition-all duration-500" style={{ gridTemplateRows: open === i ? "1fr" : "0fr" }}>
             <div className="overflow-hidden"><p className="px-6 pb-6 text-sm leading-relaxed text-[#b8ab90]">{f.a}</p></div>

@@ -40,7 +40,7 @@ export default function About() {
           <div className="relative">
             <video src="/logo-animation.mp4" poster="/logo-poster.jpg" autoPlay muted loop playsInline
               className="mx-auto aspect-square w-full max-w-md rounded-3xl object-cover ring-1 ring-[#c9a24b]/40" aria-label="TrustBuild Estates logo animation" />
-            <div className="img-zoom relative mx-auto -mt-10 w-4/5 overflow-hidden rounded-3xl border border-[#c9a24b]/30 shadow-2xl">
+            <div className="img-zoom group relative mx-auto -mt-10 w-4/5 overflow-hidden rounded-3xl border border-[#c9a24b]/30 shadow-2xl">
               <Image src={aboutImage} alt="Premium interior" width={1000} height={640} className="h-56 w-full object-cover" />
             </div>
           </div>
@@ -50,7 +50,7 @@ export default function About() {
       <div className="mt-20 grid gap-8 rounded-3xl border border-[#c9a24b]/20 bg-[#100e0b] p-8 sm:grid-cols-2 sm:p-10 lg:grid-cols-4">
         {TRUST_POINTS.map((t, i) => (
           <Reveal key={t.title} delay={i * 110}>
-            <t.icon className="text-[#c9a24b]" size={30} />
+            <span className="group inline-block"><t.icon className="hover-icon text-[#c9a24b]" size={30} /></span>
             <h3 className="mt-3 font-[family-name:var(--font-display)] text-lg font-bold text-[#f5efe3]">{t.title}</h3>
             <p className="mt-1.5 text-sm leading-relaxed text-[#b8ab90]">{t.text}</p>
           </Reveal>

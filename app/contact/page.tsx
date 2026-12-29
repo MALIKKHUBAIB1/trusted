@@ -20,6 +20,7 @@ export default function Contact() {
         Tell us what you are looking for — a home, a commercial space, a plot or an investment — and we will
         call back with verified options and honest advice.
       </p>
+      <div className="gold-line rule-draw mt-7 w-40" />
       <div className="mt-12 grid items-start gap-12 lg:grid-cols-2">
         <div className="space-y-5">
           <Reveal>
@@ -38,8 +39,8 @@ export default function Contact() {
             [Clock, "Working hours", "Site visits by appointment, 7 days a week"],
           ].map(([Icon, label, val]: any, i) => (
             <Reveal key={label} delay={i * 90}>
-              <div className="card-lift flex gap-4 rounded-2xl border border-white/10 bg-[#141210] p-5">
-                <Icon className="mt-0.5 shrink-0 text-[#c9a24b]" size={24} />
+              <div className="card-lift group flex gap-4 rounded-2xl border border-white/10 bg-[#141210] p-5">
+                <Icon className="hover-icon mt-0.5 shrink-0 text-[#c9a24b]" size={24} />
                 <div><p className="font-semibold text-[#f5efe3]">{label}</p><p className="mt-1 text-sm text-[#b8ab90]">{val}</p></div>
               </div>
             </Reveal>

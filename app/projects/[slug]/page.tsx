@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { MapPin, BedDouble, Maximize, Building2, Check, Phone, MessageCircle, ChevronRight } from "lucide-react";
 import { projects, SAMPLE_NOTE } from "@/lib/data";
 import { Reveal, EnquiryForm, ProjectCard, DetailSubNav } from "@/components/client";
-import { Gallery, VirtualTour, BrochureButton, FloorPlans, EmiCalculator } from "@/components/detail";
+import { Gallery, VirtualTour, BrochureButton, FloorPlans, EmiCalculator, SpecsAccordion, Walkthrough } from "@/components/detail";
 
 export function generateStaticParams() { return projects.map((p) => ({ slug: p.slug })); }
 
@@ -83,7 +83,9 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
         { id: "overview", label: "Overview" },
         { id: "configurations", label: "Configurations" },
         { id: "floor-plans", label: "Floor Plans" },
+        { id: "walkthrough", label: "Walkthrough" },
         { id: "amenities", label: "Amenities" },
+        { id: "specifications", label: "Specifications" },
         { id: "location", label: "Location" },
         { id: "emi", label: "EMI Calculator" },
         { id: "enquire", label: "Enquire" },
@@ -130,13 +132,18 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
             <div className="mt-7"><FloorPlans p={p} /></div>
           </section>
 
+          <section id="walkthrough" className="scroll-mt-36">
+            <Head kicker="Walkthrough" title="See it before you visit" />
+            <Reveal delay={100} variant="clip"><div className="mt-7"><Walkthrough p={p} /></div></Reveal>
+          </section>
+
           <section id="amenities" className="scroll-mt-36">
             <Head kicker="Amenities" title="Life, upgraded" />
             <div className="mt-7 grid grid-cols-2 gap-3.5 sm:grid-cols-3">
               {p.amenities.map((a, i) => (
                 <Reveal key={a} delay={(i % 3) * 80}>
-                  <div className="card-lift flex items-center gap-2.5 rounded-2xl border border-white/10 bg-[#141210] px-4 py-4 text-sm font-medium text-[#e6dcc4]">
-                    <Check className="shrink-0 text-[#c9a24b]" size={17} />{a}
+                  <div className="card-lift group flex items-center gap-2.5 rounded-2xl border border-white/10 bg-[#141210] px-4 py-4 text-sm font-medium text-[#e6dcc4]">
+                    <Check className="hover-icon shrink-0 text-[#c9a24b]" size={17} />{a}
                   </div>
                 </Reveal>
               ))}
@@ -144,12 +151,17 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
             <p className="mt-4 text-xs text-[#b8ab90]/80">Sample amenity list — final amenities as per approved project documents.</p>
           </section>
 
+          <section id="specifications" className="scroll-mt-36">
+            <Head kicker="Specifications" title="Details, in one place" />
+            <Reveal delay={100}><div className="mt-7"><SpecsAccordion p={p} /></div></Reveal>
+          </section>
+
           <section id="location" className="scroll-mt-36">
             <Head kicker="Location" title="Connectivity" />
             <Reveal delay={100}>
               <ul className="mt-6 divide-y divide-white/8 rounded-3xl border border-white/10 bg-[#100e0b] px-6">
                 {p.connectivity.map((c) => (
-                  <li key={c.place} className="flex items-center justify-between gap-4 py-4">
+                  <li key={c.place} className="group flex items-center justify-between gap-4 py-4 transition hover:bg-white/[0.02]">
                     <span className="flex items-center gap-2.5 text-sm text-[#e6dcc4]"><MapPin size={16} className="shrink-0 text-[#c9a24b]" />{c.place}</span>
                     <span className="text-sm font-semibold text-[#ecd28a]">{c.distance}</span>
                   </li>
@@ -161,7 +173,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
           <section id="emi" className="scroll-mt-36"><Reveal><EmiCalculator /></Reveal></section>
         </div>
 
-        <aside id="enquire" className="space-y-6 lg:sticky lg:top-28 lg:self-start">
+        <aside id="enquire" className="no-scrollbar space-y-6 scroll-mt-36 lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
           <Reveal><EnquiryForm projectName={p.name} kind="Enquiry" /></Reveal>
           <Reveal delay={120}><EnquiryForm projectName={p.name} kind="Callback" /></Reveal>
         </aside>

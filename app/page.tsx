@@ -4,7 +4,7 @@ import {
   Check, ArrowRight, Building2, LandPlot, Store, TrendingUp, ClipboardList, ListChecks,
   Eye, KeyRound, Waves, Dumbbell, Trees, ShieldCheck, Car, Sparkles, MapPin,
 } from "lucide-react";
-import { Hero, Reveal, Counter, TopPicks, EnquiryForm, Faq, } from "@/components/client";
+import { Hero, Reveal, Counter, TopPicks, EnquiryForm, Faq, DetailSubNav, } from "@/components/client";
 import { TRUST_POINTS } from "@/components/trust";
 import { projects, cities, faqs, aboutImage } from "@/lib/data";
 
@@ -49,13 +49,18 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <DetailSubNav items={[
+          { id: "about", label: "About" }, { id: "featured", label: "Featured" },
+          { id: "services", label: "Services" }, { id: "locations", label: "Locations" },
+          { id: "insights", label: "Insights" }, { id: "enquire", label: "Enquire" },
+        ]} />
 
       {/* trust points */}
       <section className="relative border-y border-[#c9a24b]/20 bg-[#100e0b]">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4">
           {TRUST_POINTS.map((t, i) => (
             <Reveal key={t.title} delay={i * 110}>
-              <t.icon className="text-[#c9a24b]" size={30} />
+              <span className="group inline-block"><t.icon className="hover-icon text-[#c9a24b]" size={30} /></span>
               <h3 className="mt-3 font-[family-name:var(--font-display)] text-lg font-bold text-[#f5efe3]">{t.title}</h3>
               <p className="mt-1.5 text-sm leading-relaxed text-[#b8ab90]">{t.text}</p>
             </Reveal>
@@ -64,7 +69,7 @@ export default function Home() {
       </section>
 
       {/* about */}
-      <section className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
+      <section id="about" className="mx-auto grid max-w-7xl scroll-mt-36 items-center gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
         <Reveal>
           <div className="img-zoom relative overflow-hidden rounded-3xl border border-[#c9a24b]/25">
             <Image src={aboutImage} alt="Premium home interior" width={1200} height={900} className="h-[420px] w-full object-cover" />
@@ -116,7 +121,7 @@ export default function Home() {
       </section>
 
       {/* top picks */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+      <section id="featured" className="mx-auto max-w-7xl scroll-mt-36 px-4 py-20 sm:px-6">
         <SectionHead kicker="Top Picks" title={<>Featured <span className="gold-text">properties</span></>}
           sub="Handpicked sample listings across residential, commercial and plots. Filter by category — real inventory replaces these at launch." />
         <div className="mt-10"><TopPicks /></div>
@@ -129,7 +134,7 @@ export default function Home() {
       <section className="overflow-hidden border-y border-[#c9a24b]/20 bg-[#100e0b] py-10">
         <div className="marquee-track flex w-max gap-14 pr-14">
           {[...AMENITIES, ...AMENITIES].map((a, i) => (
-            <span key={i} className="flex items-center gap-3 whitespace-nowrap font-[family-name:var(--font-display)] text-xl text-[#d8cdb2]">
+            <span key={i} className="marquee-item flex items-center gap-3 whitespace-nowrap font-[family-name:var(--font-display)] text-xl text-[#d8cdb2]">
               <a.icon className="text-[#c9a24b]" size={24} />{a.label}
             </span>
           ))}
@@ -137,7 +142,7 @@ export default function Home() {
       </section>
 
       {/* property types / services */}
-      <section className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
+      <section id="services" className="mx-auto max-w-7xl scroll-mt-36 px-4 py-20 sm:px-6">
         <SectionHead kicker="What We Do" title={<>Services & <span className="gold-text">property types</span></>} />
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {PROPERTY_TYPES.map((t, i) => (
@@ -146,7 +151,8 @@ export default function Home() {
                 <div className="relative h-44 overflow-hidden">
                   <Image src={`/images/${t.img}.jpg`} alt={t.title} fill sizes="(max-width:768px) 100vw, 25vw" className="object-cover" />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 to-transparent" />
-                  <t.icon className="absolute bottom-3 left-4 text-[#ecd28a]" size={28} />
+                  <t.icon className="hover-icon absolute bottom-3 left-4 text-[#ecd28a]" size={28} />
+                  <span className="caption-overlay absolute bottom-3 right-4 rounded-full bg-black/70 px-3 py-1 text-[11px] font-bold text-[#ecd28a] ring-1 ring-[#c9a24b]/50">Explore →</span>
                 </div>
                 <div className="p-5">
                   <h3 className="font-[family-name:var(--font-display)] text-xl font-bold text-[#f5efe3] group-hover:text-[#ecd28a]">{t.title}</h3>
@@ -167,7 +173,7 @@ export default function Home() {
               <Reveal key={s.title} delay={i * 130}>
                 <div className="relative">
                   <span className="font-[family-name:var(--font-display)] text-6xl font-bold text-[#c9a24b]/18">0{i + 1}</span>
-                  <s.icon className="mt-2 text-[#c9a24b]" size={28} />
+                  <span className="group block"><s.icon className="hover-icon mt-2 text-[#c9a24b]" size={28} /></span>
                   <h3 className="mt-3 font-[family-name:var(--font-display)] text-xl font-bold text-[#f5efe3]">{s.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-[#b8ab90]">{s.text}</p>
                 </div>
@@ -178,7 +184,7 @@ export default function Home() {
       </section>
 
       {/* locations + why invest */}
-      <section className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
+      <section id="locations" className="mx-auto grid max-w-7xl scroll-mt-36 gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
         <div>
           <SectionHead kicker="Locations We Serve" title={<>Where we <span className="gold-text">work</span></>} />
           <div className="mt-8 space-y-3">
@@ -208,15 +214,17 @@ export default function Home() {
       </section>
 
       {/* insights + client stories placeholder */}
-      <section className="border-y border-[#c9a24b]/20 bg-[#100e0b]">
+      <section id="insights" className="scroll-mt-36 border-y border-[#c9a24b]/20 bg-[#100e0b]">
         <div className="mx-auto max-w-7xl px-4 py-20 sm:px-6">
           <SectionHead kicker="Insights" title={<>Guides & <span className="gold-text">market notes</span></>} />
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {INSIGHTS.map((a, i) => (
               <Reveal key={a.title} delay={i * 130} variant="zoom">
-                <article className="card-lift img-zoom overflow-hidden rounded-2xl border border-white/10 bg-[#141210]">
+                <article className="card-lift img-zoom group overflow-hidden rounded-2xl border border-white/10 bg-[#141210]">
                   <div className="relative h-48 overflow-hidden">
                     <Image src={`/images/${a.img}.jpg`} alt="" fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 to-transparent opacity-0 transition duration-500 group-hover:opacity-100" />
+                    <span className="caption-overlay absolute bottom-3 left-4 text-xs font-bold uppercase tracking-[0.25em] text-[#ecd28a]">{a.tag}</span>
                   </div>
                   <div className="p-5">
                     <p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#c9a24b]">{a.tag} · Sample article</p>
@@ -252,7 +260,7 @@ export default function Home() {
       </section>
 
       {/* FAQ + consultation */}
-      <section id="enquire" className="mx-auto grid max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
+      <section id="enquire" className="mx-auto grid scroll-mt-36 max-w-7xl gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
         <div>
           <SectionHead kicker="FAQ" title={<>Questions, <span className="gold-text">answered honestly</span></>} />
           <div className="mt-8"><Faq items={faqs} /></div>

@@ -17,7 +17,7 @@ export default function ProjectsPage() {
       <p className="fade-up d2 mt-4 max-w-2xl leading-relaxed text-[#b8ab90]">
         Residential, commercial and plot opportunities across Greater Noida, YEIDA and Noida. {SAMPLE_NOTE}
       </p>
-      <div className="gold-line mt-7 w-40" />
+      <div className="gold-line rule-draw mt-7 w-40" />
       <div className="mt-10"><Listing /></div>
     </section>
   );
