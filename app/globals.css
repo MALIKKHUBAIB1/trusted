@@ -68,3 +68,35 @@ select option { color: #111; }
 
 .grid > * { min-width: 0; }
 img, video { max-width: 100%; }
+
+/* ---- animation upgrades ---- */
+@keyframes kenburnsActive { 0% { transform: scale(1.03) translateY(0); } 100% { transform: scale(1.18) translateY(-2.5%); } }
+.kenburns-active { animation: kenburnsActive 5.6s ease-out forwards; will-change: transform; }
+@keyframes progressFill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.progress-fill { transform-origin: left; animation: progressFill 5.2s linear forwards; }
+
+.reveal-left { transform: translateX(-48px); }
+.reveal-right { transform: translateX(48px); }
+.reveal-zoom { transform: scale(.92) translateY(18px); }
+.reveal-clip { transform: translateY(24px); clip-path: inset(0 0 100% 0); transition: opacity .85s cubic-bezier(.22,1,.36,1), transform .85s cubic-bezier(.22,1,.36,1), clip-path .95s cubic-bezier(.22,1,.36,1); }
+.reveal.in { clip-path: inset(0 0 0 0); }
+
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@keyframes introOut { to { opacity: 0; transform: scale(1.04); visibility: hidden; } }
+.intro-out { animation: introOut .6s cubic-bezier(.22,1,.36,1) forwards; }
+@keyframes introBar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.intro-bar { transform-origin: left; animation: introBar 2.2s linear forwards; }
+@keyframes introIn { from { opacity: 0; transform: scale(.94); } to { opacity: 1; transform: scale(1); } }
+.intro-in { animation: introIn .7s cubic-bezier(.22,1,.36,1) both; }
+
+@keyframes tabIn { from { transform: translate(100%, -50%); } to { transform: translate(0, -50%); } }
+.enquire-tab { animation: tabIn .8s cubic-bezier(.22,1,.36,1) 1.2s both; writing-mode: vertical-rl; }
+
+@media (scripting: none) { .reveal, .fade-up { opacity: 1; transform: none; clip-path: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .reveal { clip-path: none; }
+  .enquire-tab { animation: none; transform: translateY(-50%); }
+  .progress-fill { transform: scaleX(1); }
+}

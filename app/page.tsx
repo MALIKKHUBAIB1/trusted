@@ -183,7 +183,7 @@ export default function Home() {
           <SectionHead kicker="Locations We Serve" title={<>Where we <span className="gold-text">work</span></>} />
           <div className="mt-8 space-y-3">
             {cities.map((c, i) => (
-              <Reveal key={c} delay={i * 100}>
+              <Reveal key={c} delay={i * 110} variant="left">
                 <Link href={`/projects?city=${encodeURIComponent(c)}`} className="card-lift flex items-center justify-between rounded-2xl border border-white/10 bg-[#141210] px-6 py-5">
                   <span className="flex items-center gap-3 font-[family-name:var(--font-display)] text-xl font-bold text-[#f5efe3]"><MapPin className="text-[#c9a24b]" />{c}</span>
                   <span className="text-sm text-[#b8ab90]">{projects.filter((p) => p.city === c).length} sample listings →</span>
@@ -195,7 +195,7 @@ export default function Home() {
         <div>
           <SectionHead kicker="Why This Region" title={<>Why buyers are looking at <span className="gold-text">YEIDA & Greater Noida</span></>}
             sub="A new international airport, expressway connectivity, planned industrial sectors and comparatively accessible entry prices have put this corridor on every serious buyer's map. We help you separate genuine infrastructure-led value from speculation." />
-          <Reveal delay={150}>
+          <Reveal delay={150} variant="right">
             <div className="mt-7 rounded-2xl border border-[#c9a24b]/30 bg-[#141210] p-6">
               <p className="text-sm leading-relaxed text-[#d8cdb2]">
                 <strong className="text-[#ecd28a]">Our promise is process, not returns.</strong> Property values can go up or down;
@@ -213,7 +213,7 @@ export default function Home() {
           <SectionHead kicker="Insights" title={<>Guides & <span className="gold-text">market notes</span></>} />
           <div className="mt-10 grid gap-6 md:grid-cols-3">
             {INSIGHTS.map((a, i) => (
-              <Reveal key={a.title} delay={i * 110}>
+              <Reveal key={a.title} delay={i * 130} variant="zoom">
                 <article className="card-lift img-zoom overflow-hidden rounded-2xl border border-white/10 bg-[#141210]">
                   <div className="relative h-48 overflow-hidden">
                     <Image src={`/images/${a.img}.jpg`} alt="" fill sizes="(max-width:768px) 100vw, 33vw" className="object-cover" />
@@ -226,7 +226,7 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
-          <Reveal className="mt-10">
+          <Reveal className="mt-10" variant="clip">
             <div className="rounded-3xl border border-dashed border-[#c9a24b]/40 bg-black/40 px-6 py-10 text-center">
               <p className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#f5efe3]">Client stories coming soon</p>
               <p className="mx-auto mt-2 max-w-xl text-sm text-[#b8ab90]">We would rather show real client experiences than invented testimonials. This space will carry verified stories and latest updates once TrustBuild Estates completes its first transactions.</p>
@@ -241,12 +241,12 @@ export default function Home() {
         <SectionHead kicker="Why Choose Us" title={<>Why buyers choose <span className="gold-text">TrustBuild</span></>} />
         <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {["Verified, authority-approved options only","Transparent pricing — full cost breakup upfront","Local expertise in YEIDA, Greater Noida & Noida","Guided site visits at your convenience","Documentation & loan assistance end-to-end","After-sales support till registry & handover"].map((x,i)=>(
-            <Reveal key={x} delay={i*90}><div className="card-lift flex gap-3 rounded-2xl border border-white/10 bg-[#141210] p-6"><Check className="mt-0.5 shrink-0 text-[#c9a24b]" size={20}/><p className="font-medium text-[#e6dcc4]">{x}</p></div></Reveal>
+            <Reveal key={x} delay={i*90} variant="zoom"><div className="card-lift flex gap-3 rounded-2xl border border-white/10 bg-[#141210] p-6"><Check className="mt-0.5 shrink-0 text-[#c9a24b]" size={20}/><p className="font-medium text-[#e6dcc4]">{x}</p></div></Reveal>
           ))}
         </div>
         <div className="mt-14 grid gap-6 md:grid-cols-3">
           {[["Latest Update","Sample update — corridor infrastructure progress will be posted here with sources."],["New Launch Alert","Sample update — verified new launches will be announced here at launch."],["Price Watch","Sample update — micro-market price movements, tracked honestly, coming soon."]].map(([t,x],i)=>(
-            <Reveal key={t} delay={i*110}><article className="card-lift rounded-2xl border border-[#c9a24b]/25 bg-[#100e0b] p-6"><p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#c9a24b]">{t} · Sample</p><p className="mt-3 text-sm leading-relaxed text-[#b8ab90]">{x}</p></article></Reveal>
+            <Reveal key={t} delay={i*140} variant="clip"><article className="card-lift rounded-2xl border border-[#c9a24b]/25 bg-[#100e0b] p-6"><p className="text-[11px] font-bold uppercase tracking-[0.25em] text-[#c9a24b]">{t} · Sample</p><p className="mt-3 text-sm leading-relaxed text-[#b8ab90]">{x}</p></article></Reveal>
           ))}
         </div>
       </section>

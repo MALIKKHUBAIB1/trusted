@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Playfair_Display, Inter } from "next/font/google";
 import "./globals.css";
-import { Header, Footer, StickyCTA } from "@/components/client";
+import { Header, Footer, StickyCTA, IntroPreloader, EnquireTab } from "@/components/client";
 
 const display = Playfair_Display({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700", "800"] });
 const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
@@ -22,10 +22,12 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <body>
+        <IntroPreloader />
         <Header />
         <main className="pb-16 md:pb-0">{children}</main>
         <Footer />
         <StickyCTA />
+        <EnquireTab />
       </body>
     </html>
   );

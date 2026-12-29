@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { MapPin, BedDouble, Maximize, Building2, Check, Phone, MessageCircle, ChevronRight } from "lucide-react";
 import { projects, SAMPLE_NOTE } from "@/lib/data";
-import { Reveal, EnquiryForm, ProjectCard } from "@/components/client";
+import { Reveal, EnquiryForm, ProjectCard, DetailSubNav } from "@/components/client";
 import { Gallery, VirtualTour, BrochureButton, FloorPlans, EmiCalculator } from "@/components/detail";
 
 export function generateStaticParams() { return projects.map((p) => ({ slug: p.slug })); }
@@ -79,9 +79,19 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
         <p className="mt-3 text-xs text-[#b8ab90]/80">{SAMPLE_NOTE} No RERA number is claimed for sample listings; verified RERA details will appear here for real projects.</p>
       </Reveal>
 
-      <div className="mt-16 grid gap-14 lg:grid-cols-[1fr_380px]">
+      <DetailSubNav items={[
+        { id: "overview", label: "Overview" },
+        { id: "configurations", label: "Configurations" },
+        { id: "floor-plans", label: "Floor Plans" },
+        { id: "amenities", label: "Amenities" },
+        { id: "location", label: "Location" },
+        { id: "emi", label: "EMI Calculator" },
+        { id: "enquire", label: "Enquire" },
+      ]} />
+
+      <div className="mt-10 grid gap-14 lg:grid-cols-[1fr_380px]">
         <div className="min-w-0 space-y-16">
-          <section>
+          <section id="overview" className="scroll-mt-36">
             <Head kicker="Overview" title="About this project" />
             <Reveal delay={100}><p className="mt-6 leading-relaxed text-[#d8cdb2]">{p.overview}</p>
               <ul className="mt-6 grid gap-3 sm:grid-cols-2">
@@ -90,7 +100,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
             </Reveal>
           </section>
 
-          <section>
+          <section id="configurations" className="scroll-mt-36">
             <Head kicker="Configurations" title="Homes & pricing" />
             <Reveal delay={100}>
               <div className="mt-6 overflow-x-auto rounded-3xl border border-white/10">
@@ -115,12 +125,12 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
             </Reveal>
           </section>
 
-          <section>
+          <section id="floor-plans" className="scroll-mt-36">
             <Head kicker="Floor Plans" title="Layouts, at a glance" />
             <div className="mt-7"><FloorPlans p={p} /></div>
           </section>
 
-          <section>
+          <section id="amenities" className="scroll-mt-36">
             <Head kicker="Amenities" title="Life, upgraded" />
             <div className="mt-7 grid grid-cols-2 gap-3.5 sm:grid-cols-3">
               {p.amenities.map((a, i) => (
@@ -134,7 +144,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
             <p className="mt-4 text-xs text-[#b8ab90]/80">Sample amenity list — final amenities as per approved project documents.</p>
           </section>
 
-          <section>
+          <section id="location" className="scroll-mt-36">
             <Head kicker="Location" title="Connectivity" />
             <Reveal delay={100}>
               <ul className="mt-6 divide-y divide-white/8 rounded-3xl border border-white/10 bg-[#100e0b] px-6">
@@ -148,7 +158,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
             </Reveal>
           </section>
 
-          <section><Reveal><EmiCalculator /></Reveal></section>
+          <section id="emi" className="scroll-mt-36"><Reveal><EmiCalculator /></Reveal></section>
         </div>
 
         <aside id="enquire" className="space-y-6 lg:sticky lg:top-28 lg:self-start">

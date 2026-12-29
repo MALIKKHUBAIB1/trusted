@@ -2,22 +2,109 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   MapPin, BedDouble, Maximize, Building2, Phone, MessageCircle, Menu, X,
-  ChevronDown, Search, ShieldCheck, BadgeCheck, Handshake, KeyRound, ArrowRight, CheckCircle2,
+  ChevronDown, ChevronLeft, ChevronRight, Search, ShieldCheck, BadgeCheck, Handshake, KeyRound, ArrowRight, CheckCircle2,
 } from "lucide-react";
 import { projects, cities, types, SAMPLE_NOTE, type Project } from "@/lib/data";
 
 /* ---------- scroll reveal ---------- */
-export function Reveal({ children, className = "", delay = 0 }: { children: React.ReactNode; className?: string; delay?: number }) {
+export function Reveal({ children, className = "", delay = 0, variant = "up" }: {
+  children: React.ReactNode; className?: string; delay?: number;
+  variant?: "up" | "left" | "right" | "zoom" | "clip";
+}) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current; if (!el) return;
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { el.classList.add("in"); io.disconnect(); } }, { threshold: 0.12 });
-    io.observe(el); return () => io.disconnect();
+    const show = () => el.classList.add("in");
+    // Low threshold + early root margin: tall blocks (e.g. the enquiry form)
+    // must never stay ghosted after a mid-page reload.
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { show(); io.disconnect(); } },
+      { threshold: 0.02, rootMargin: "0px 0px 80px 0px" });
+    io.observe(el);
+    // Safety net: if it is already on screen, reveal it no matter what.
+    const t = setTimeout(() => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight && r.bottom > 0) show();
+    }, 1200);
+    return () => { io.disconnect(); clearTimeout(t); };
   }, []);
-  return <div ref={ref} className={`reveal ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
+  const v = variant === "up" ? "" : `reveal-${variant}`;
+  return <div ref={ref} className={`reveal ${v} ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
+}
+
+/* ---------- branded intro preloader (once per session) ---------- */
+export function IntroPreloader() {
+  const [state, setState] = useState<"hidden" | "show" | "out">("hidden");
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem("tb-intro-seen")) return;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      sessionStorage.setItem("tb-intro-seen", "1");
+    } catch { return; }
+    setState("show");
+    document.body.style.overflow = "hidden";
+    const t1 = setTimeout(() => setState("out"), 2200);
+    const t2 = setTimeout(() => { setState("hidden"); document.body.style.overflow = ""; }, 2850);
+    return () => { clearTimeout(t1); clearTimeout(t2); document.body.style.overflow = ""; };
+  }, []);
+  if (state === "hidden") return null;
+  const skip = () => { setState("out"); setTimeout(() => { setState("hidden"); document.body.style.overflow = ""; }, 600); };
+  return (
+    <div className={`no-print fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black ${state === "out" ? "intro-out" : ""}`}
+      role="dialog" aria-label="TrustBuild Estates intro">
+      <div className="intro-in flex flex-col items-center px-6">
+        <video src="/logo-animation.mp4" poster="/logo-poster.jpg" autoPlay muted playsInline
+          className="w-[min(420px,82vw)] rounded-3xl object-cover ring-1 ring-[#c9a24b]/40"
+          aria-label="TrustBuild Estates logo animation" />
+        <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.45em] text-[#b8ab90]">Building Trust · Creating Homes</p>
+        <div className="mt-5 h-px w-48 overflow-hidden bg-white/10">
+          <div className="intro-bar h-full bg-[#c9a24b]" />
+        </div>
+      </div>
+      <button onClick={skip}
+        className="absolute bottom-8 right-8 rounded-full border border-[#c9a24b]/50 px-5 py-2 text-sm font-semibold text-[#ecd28a] transition hover:bg-[#c9a24b] hover:text-black">
+        Skip Intro
+      </button>
+    </div>
+  );
+}
+
+/* ---------- sticky vertical Enquire Now edge tab ---------- */
+export function EnquireTab() {
+  return (
+    <Link href="/contact" aria-label="Enquire now"
+      className="enquire-tab btn-gold no-print fixed right-0 top-1/2 z-40 hidden rounded-l-xl px-2.5 py-5 text-sm font-bold tracking-[0.2em] shadow-[0_10px_30px_rgba(0,0,0,.55)] md:block">
+      ENQUIRE NOW
+    </Link>
+  );
+}
+
+/* ---------- project detail scrollspy pill sub-nav ---------- */
+export function DetailSubNav({ items }: { items: { id: string; label: string }[] }) {
+  const [active, setActive] = useState(items[0]?.id);
+  useEffect(() => {
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => { if (e.isIntersecting) setActive(e.target.id); }),
+      { rootMargin: "-35% 0px -55% 0px" });
+    items.forEach(({ id }) => { const el = document.getElementById(id); if (el) io.observe(el); });
+    return () => io.disconnect();
+  }, [items]);
+  return (
+    <nav aria-label="Project sections"
+      className="no-print sticky top-[68px] z-30 -mx-4 mt-10 overflow-x-auto bg-[#0a0908]/92 px-4 py-3 backdrop-blur-md no-scrollbar sm:-mx-6 sm:px-6">
+      <div className="flex w-max gap-2">
+        {items.map(({ id, label }) => (
+          <a key={id} href={`#${id}`}
+            className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition-all duration-300 ${
+              active === id ? "btn-gold" : "border border-[#c9a24b]/35 text-[#d8cdb2] hover:border-[#c9a24b] hover:text-[#ecd28a]"}`}>
+            {label}
+          </a>
+        ))}
+      </div>
+    </nav>
+  );
 }
 
 /* ---------- animated counter ---------- */
@@ -47,6 +134,11 @@ const NAV = [["Home", "/"], ["Projects", "/projects"], ["About", "/about"], ["Co
 export function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const pathname = usePathname();
+  const goHome = (e: React.MouseEvent) => {
+    setOpen(false);
+    if (pathname === "/") { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  };
   useEffect(() => {
     const f = () => setScrolled(window.scrollY > 24);
     f(); window.addEventListener("scroll", f, { passive: true });
@@ -55,7 +147,7 @@ export function Header() {
   return (
     <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? "bg-black/90 backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,0,.6)]" : "bg-gradient-to-b from-black/80 to-transparent"}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 sm:px-6">
-        <Link href="/" className="flex items-center gap-3" aria-label="TrustBuild Estates home">
+        <Link href="/" onClick={goHome} className="flex items-center gap-3" aria-label="TrustBuild Estates home">
           <Image src="/logo-icon.png" alt="TrustBuild Estates logo" width={120} height={92} className="h-12 w-auto rounded-md object-cover sm:h-14" priority />
           <span className="leading-tight">
             <span className="block font-[family-name:var(--font-display)] text-lg font-bold tracking-wide text-[#ecd28a] sm:text-xl">TRUSTBUILD</span>
@@ -64,7 +156,7 @@ export function Header() {
         </Link>
         <nav className="hidden items-center gap-8 md:flex">
           {NAV.map(([label, href]) => (
-            <Link key={href} href={href} className="group relative text-sm font-medium text-[#f5efe3]/85 transition hover:text-[#ecd28a]">
+            <Link key={href} href={href} onClick={href === "/" ? goHome : undefined} className="group relative text-sm font-medium text-[#f5efe3]/85 transition hover:text-[#ecd28a]">
               {label}<span className="absolute -bottom-1 left-0 h-px w-0 bg-[#c9a24b] transition-all duration-300 group-hover:w-full" />
             </Link>
           ))}
@@ -77,7 +169,7 @@ export function Header() {
       {open && (
         <nav className="border-t border-[#c9a24b]/20 bg-black/95 px-6 py-4 md:hidden">
           {NAV.map(([label, href]) => (
-            <Link key={href} href={href} onClick={() => setOpen(false)} className="block py-3 text-base text-[#f5efe3]">{label}</Link>
+            <Link key={href} href={href} onClick={href === "/" ? goHome : () => setOpen(false)} className="block py-3 text-base text-[#f5efe3]">{label}</Link>
           ))}
           <Link href="/contact" onClick={() => setOpen(false)} className="btn-gold mt-2 block rounded-full px-5 py-3 text-center font-bold">Free Consultation</Link>
         </nav>
@@ -171,9 +263,9 @@ export function Hero() {
   const [city, setCity] = useState(""); const [type, setType] = useState(""); const [bhk, setBhk] = useState("");
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setInterval(() => setI((v) => (v + 1) % SLIDES.length), 5200);
-    return () => clearInterval(t);
-  }, []);
+    const t = setTimeout(() => setI((v) => (v + 1) % SLIDES.length), 5200);
+    return () => clearTimeout(t);
+  }, [i]);
   const search = () => {
     const q = new URLSearchParams();
     if (city) q.set("city", city); if (type) q.set("type", type); if (bhk) q.set("bhk", bhk);
@@ -185,20 +277,17 @@ export function Hero() {
         {SLIDES.map((s, idx) => (
           <div key={s.kicker} className={`absolute inset-0 transition-opacity duration-[1400ms] ${idx === i ? "opacity-100" : "opacity-0"}`}>
             <Image src={`/images/${s.img}.jpg`} alt="" fill priority={idx === 0}
-              sizes="100vw" className={`object-cover ${idx === i ? "kenburns" : ""}`} />
+              sizes="100vw" className={`object-cover ${idx === i ? "kenburns-active" : ""}`} />
           </div>
         ))}
         <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-[#0a0908]" />
         <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-center px-4 pt-24 sm:px-6">
-          <div className="fade-up flex items-center gap-4">
-            <video src="/logo-animation.mp4" poster="/logo-poster.jpg" autoPlay muted loop playsInline
-              className="floaty hidden h-28 w-28 rounded-2xl object-cover ring-1 ring-[#c9a24b]/50 sm:block" aria-label="TrustBuild Estates logo animation" />
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.4em] text-[#ecd28a]">Residential • Commercial • Plots • Investment</p>
-              <p className="mt-2 text-sm text-[#d8cdb2]">Greater Noida · YEIDA · Noida</p>
-            </div>
+          <div className="fade-up">
+            <p className="text-xs font-bold uppercase tracking-[0.4em] text-[#ecd28a]">Residential • Commercial • Plots • Investment</p>
+            <p className="mt-2 text-sm text-[#d8cdb2]">Greater Noida · YEIDA · Noida</p>
           </div>
-          <h1 key={i} className="fade-up d1 mt-6 max-w-3xl font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.08] sm:text-6xl lg:text-7xl">
+          <div key={i}>
+          <h1 className="fade-up d1 mt-6 max-w-3xl font-[family-name:var(--font-display)] text-4xl font-bold leading-[1.08] sm:text-6xl lg:text-7xl">
             <span className="gold-text">{SLIDES[i].kicker}</span>
             <span className="mt-2 block text-[#f5efe3]">{SLIDES[i].title}</span>
           </h1>
@@ -206,6 +295,7 @@ export function Hero() {
             Building Trust, Creating Homes. Verified options, transparent process and end-to-end assistance —
             from shortlist to site visit to booking.
           </p>
+          </div>
           <div className="fade-up d3 mt-8 max-w-3xl rounded-2xl border border-[#c9a24b]/35 bg-black/65 p-3 backdrop-blur-md">
             <div className="grid gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
               <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="City" className="rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-[#f5efe3]">
@@ -225,7 +315,9 @@ export function Hero() {
             <div className="flex gap-2">
               {SLIDES.map((s, idx) => (
                 <button key={s.kicker} onClick={() => setI(idx)} aria-label={`Slide ${idx + 1}: ${s.kicker}`}
-                  className={`h-1.5 rounded-full transition-all duration-500 ${idx === i ? "w-12 bg-[#c9a24b]" : "w-5 bg-white/30 hover:bg-white/60"}`} />
+                  className={`relative h-1.5 overflow-hidden rounded-full transition-all duration-500 ${idx === i ? "w-14 bg-white/25" : "w-5 bg-white/30 hover:bg-white/60"}`}>
+                  {idx === i && <span key={i} className="progress-fill absolute inset-0 rounded-full bg-[#c9a24b]" />}
+                </button>
               ))}
             </div>
           </div>
@@ -240,20 +332,53 @@ export function TopPicks() {
   const [cat, setCat] = useState("All");
   const cats = ["All", ...types];
   const list = projects.filter((p) => cat === "All" || p.type === cat).slice(0, 6);
+  const track = useRef<HTMLDivElement>(null);
+  const [canPrev, setCanPrev] = useState(false);
+  const [canNext, setCanNext] = useState(true);
+  const updateArrows = () => {
+    const el = track.current; if (!el) return;
+    setCanPrev(el.scrollLeft > 8);
+    setCanNext(el.scrollLeft < el.scrollWidth - el.clientWidth - 8);
+  };
+  useEffect(() => {
+    const el = track.current; if (!el) return;
+    el.scrollTo({ left: 0 });
+    const t = setTimeout(updateArrows, 60);
+    window.addEventListener("resize", updateArrows);
+    return () => { clearTimeout(t); window.removeEventListener("resize", updateArrows); };
+  }, [cat]);
+  const scrollByCard = (dir: 1 | -1) => {
+    const el = track.current; if (!el) return;
+    const card = el.querySelector<HTMLElement>("[data-card]");
+    el.scrollBy({ left: dir * ((card?.offsetWidth ?? 340) + 24), behavior: "smooth" });
+  };
+  const arrow = "flex h-11 w-11 items-center justify-center rounded-full border border-[#c9a24b]/45 text-[#ecd28a] transition enabled:hover:bg-[#c9a24b] enabled:hover:text-black disabled:cursor-not-allowed disabled:opacity-30";
   return (
     <div>
-      <div className="flex flex-wrap gap-2.5">
-        {cats.map((c) => (
-          <button key={c} onClick={() => setCat(c)}
-            className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-300 ${cat === c ? "btn-gold" : "border border-[#c9a24b]/35 text-[#d8cdb2] hover:border-[#c9a24b] hover:text-[#ecd28a]"}`}>
-            {c === "All" ? "All Properties" : c === "Plot" ? "Plots" : c + "s"}
-          </button>
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap gap-2.5">
+          {cats.map((c) => (
+            <button key={c} onClick={() => setCat(c)}
+              className={`rounded-full px-5 py-2.5 text-sm font-semibold transition-all duration-300 ${cat === c ? "btn-gold" : "border border-[#c9a24b]/35 text-[#d8cdb2] hover:border-[#c9a24b] hover:text-[#ecd28a]"}`}>
+              {c === "All" ? "All Properties" : c === "Plot" ? "Plots" : c + "s"}
+            </button>
+          ))}
+        </div>
+        <div className="flex gap-2.5">
+          <button onClick={() => scrollByCard(-1)} disabled={!canPrev} aria-label="Previous properties" className={arrow}><ChevronLeft size={20} /></button>
+          <button onClick={() => scrollByCard(1)} disabled={!canNext} aria-label="Next properties" className={arrow}><ChevronRight size={20} /></button>
+        </div>
+      </div>
+      <div key={cat} ref={track} onScroll={updateArrows}
+        className="no-scrollbar -mx-4 mt-8 flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth px-4 pb-2 sm:-mx-6 sm:px-6">
+        {list.map((p, idx) => (
+          <div key={p.slug} data-card className="fade-up w-[85%] shrink-0 snap-start sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
+            style={{ animationDelay: `${idx * 90}ms` }}>
+            <ProjectCard p={p} />
+          </div>
         ))}
       </div>
-      <div key={cat} className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-        {list.map((p, idx) => <Reveal key={p.slug} delay={idx * 90}><ProjectCard p={p} /></Reveal>)}
-      </div>
-      <p className="mt-6 text-xs text-[#b8ab90]/80">{SAMPLE_NOTE} Prices are on request.</p>
+      <p className="mt-6 text-xs text-[#b8ab90]/80">{SAMPLE_NOTE} Prices are on request. Swipe or use the arrows to see more.</p>
     </div>
   );
 }
