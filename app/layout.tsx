@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Inter } from "next/font/google";
+import { Inter, Jost } from "next/font/google";
 import "./globals.css";
-import { Header, Footer, StickyCTA, IntroPreloader, EnquireTab, BackToTop } from "@/components/client";
+import { Header, Footer, StickyCTA, IntroPreloader, EnquireTab, BackToTop, ScrollProgress } from "@/components/client";
 
-const display = Playfair_Display({ subsets: ["latin"], variable: "--font-display", weight: ["500", "600", "700", "800"] });
-const sans = Inter({ subsets: ["latin"], variable: "--font-sans" });
+// Headings: Futura (system, if available) with Jost as the closest free geometric Futura alternative.
+const display = Jost({ subsets: ["latin"], variable: "--font-jost", weight: ["400", "500", "600", "700"] });
+const sans = Inter({ subsets: ["latin"], variable: "--font-inter", weight: ["400", "500", "600", "700", "800"] });
 
 export const metadata: Metadata = {
   title: { default: "TrustBuild Estates — Building Trust, Creating Homes", template: "%s | TrustBuild Estates" },
@@ -20,8 +21,12 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+    <html lang="en" suppressHydrationWarning className={`${display.variable} ${sans.variable}`}>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `(function(){try{var t=localStorage.getItem("tb-theme");document.documentElement.dataset.theme=(t==="light"||t==="dark")?t:"dark";}catch(e){document.documentElement.dataset.theme="dark";}})();` }} />
+      </head>
       <body>
+        <ScrollProgress />
         <IntroPreloader />
         <Header />
         <main>{children}</main>

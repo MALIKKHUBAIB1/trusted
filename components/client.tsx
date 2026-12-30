@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
   MapPin, BedDouble, Maximize, Building2, Phone, MessageCircle, Menu, X,
-  ChevronDown, ChevronLeft, ChevronRight, Search, ArrowUp, Plus, ShieldCheck, BadgeCheck, Handshake, KeyRound, ArrowRight, CheckCircle2,
+  ChevronDown, ChevronLeft, ChevronRight, Search, ArrowUp, Plus, ShieldCheck, BadgeCheck, Handshake, KeyRound, ArrowRight, CheckCircle2, Sun, Moon,
 } from "lucide-react";
 import { projects, cities, types, SAMPLE_NOTE, type Project } from "@/lib/data";
 
@@ -34,7 +34,7 @@ export function Reveal({ children, className = "", delay = 0, variant = "up" }: 
   return <div ref={ref} className={`reveal ${v} ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
 }
 
-/* ---------- branded intro preloader (once per session) ----------
+/* ---------- branded intro preloader (every page load / refresh) ----------
    Prestige-style: gold line-drawn skyline, TB emblem in a glowing
    eclipse ring, letter-by-letter wordmark reveal on pure black. */
 const SKYLINE =
@@ -46,10 +46,8 @@ export function IntroPreloader() {
   const [state, setState] = useState<"hidden" | "show" | "out">("hidden");
   useEffect(() => {
     try {
-      if (sessionStorage.getItem("tb-intro-seen")) return;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      sessionStorage.setItem("tb-intro-seen", "1");
-    } catch { return; }
+    } catch { /* play intro anyway */ }
     setState("show");
     document.body.style.overflow = "hidden";
     const t1 = setTimeout(() => setState("out"), 3050);
@@ -194,6 +192,56 @@ export function Counter({ value, suffix = "" }: { value: number; suffix?: string
   return <span ref={ref}>{n}{suffix}</span>;
 }
 
+
+/* ---------- dark / light theme toggle ---------- */
+export function ThemeToggle({ className = "" }: { className?: string }) {
+  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  useEffect(() => {
+    setTheme(document.documentElement.dataset.theme === "light" ? "light" : "dark");
+  }, []);
+  const flip = (e: React.MouseEvent<HTMLButtonElement>) => {
+    const next = theme === "dark" ? "light" : "dark";
+    const apply = () => {
+      document.documentElement.dataset.theme = next;
+      try { localStorage.setItem("tb-theme", next); } catch {}
+      setTheme(next);
+    };
+    const doc = document as Document & { startViewTransition?: (cb: () => void) => void };
+    if (doc.startViewTransition && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const r = e.currentTarget.getBoundingClientRect();
+      document.documentElement.style.setProperty("--vt-x", `${r.left + r.width / 2}px`);
+      document.documentElement.style.setProperty("--vt-y", `${r.top + r.height / 2}px`);
+      doc.startViewTransition(apply);
+    } else apply();
+  };
+  return (
+    <button onClick={flip} aria-label={theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
+      title={theme === "dark" ? "Light theme" : "Dark theme"}
+      className={`theme-toggle flex h-11 w-11 items-center justify-center rounded-full border border-[#c9a24b]/45 text-[#ecd28a] transition hover:border-[#c9a24b] hover:bg-[#c9a24b]/10 active:scale-95 ${className}`}>
+      <span key={theme} className="theme-icon-in flex">{theme === "dark" ? <Sun size={19} /> : <Moon size={19} />}</span>
+    </button>
+  );
+}
+
+/* ---------- gold scroll progress bar ---------- */
+export function ScrollProgress() {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    let raf = 0;
+    const f = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const h = document.documentElement;
+        const max = h.scrollHeight - h.clientHeight;
+        if (ref.current) ref.current.style.transform = `scaleX(${max > 0 ? Math.min(1, h.scrollTop / max) : 0})`;
+      });
+    };
+    f(); window.addEventListener("scroll", f, { passive: true });
+    return () => { window.removeEventListener("scroll", f); cancelAnimationFrame(raf); };
+  }, []);
+  return <div ref={ref} aria-hidden className="scroll-progress no-print" />;
+}
+
 /* ---------- header / footer ---------- */
 const NAV = [["Home", "/"], ["Projects", "/projects"], ["About", "/about"], ["Contact", "/contact"]] as const;
 export function Header() {
@@ -210,7 +258,7 @@ export function Header() {
     return () => window.removeEventListener("scroll", f);
   }, []);
   return (
-    <header className={`fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? "bg-black/90 backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,0,.6)]" : "bg-gradient-to-b from-black/80 to-transparent"}`}>
+    <header className={`site-header fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? "header-scrolled bg-black/90 backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,0,.6)]" : "bg-gradient-to-b from-black/80 to-transparent"}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 sm:px-6">
         <Link href="/" onClick={goHome} className="flex items-center gap-3" aria-label="TrustBuild Estates home">
           <Image src="/logo-icon.png" alt="TrustBuild Estates logo" width={120} height={92} className="h-10 w-auto rounded-md object-cover sm:h-14" priority />
@@ -225,14 +273,16 @@ export function Header() {
               {label}<span className="absolute -bottom-1 left-0 h-px w-0 bg-[#c9a24b] transition-all duration-300 group-hover:w-full" />
             </Link>
           ))}
+          <ThemeToggle />
           <Link href="/contact" className="btn-gold rounded-full px-5 py-2.5 text-sm font-bold">Free Consultation</Link>
         </nav>
-        <button onClick={() => setOpen(!open)} className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#c9a24b]/40 text-[#ecd28a] md:hidden" aria-label="Menu">
+        <span className="flex items-center gap-2 md:hidden"><ThemeToggle />
+        <button onClick={() => setOpen(!open)} className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#c9a24b]/40 text-[#ecd28a]" aria-label="Menu">
           {open ? <X size={22} /> : <Menu size={22} />}
-        </button>
+        </button></span>
       </div>
       {open && (
-        <nav className="menu-in border-t border-[#c9a24b]/20 bg-black/95 px-6 py-4 md:hidden">
+        <nav className="mobile-menu menu-in border-t border-[#c9a24b]/20 bg-black/95 px-6 py-4 md:hidden">
           {NAV.map(([label, href]) => (
             <Link key={href} href={href} onClick={href === "/" ? goHome : () => setOpen(false)} className="flex min-h-[48px] items-center text-base text-[#f5efe3]">{label}</Link>
           ))}
@@ -361,7 +411,7 @@ export function Hero() {
     router.push(`/projects?${q.toString()}`);
   };
   return (
-    <section ref={heroRef} className="hero-parallax relative overflow-hidden"
+    <section ref={heroRef} className="hero-parallax on-media relative overflow-hidden"
       onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
       onTouchEnd={(e) => {
         if (touchX.current === null) return;
@@ -376,7 +426,7 @@ export function Hero() {
               sizes="100vw" className={`object-cover ${idx === i ? "kenburns-active" : ""}`} />
           </div>
         ))}
-        <div className="absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-[#0a0908]" />
+        <div className="hero-fade absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-[#0a0908]" />
         <div className="pointer-events-none absolute inset-0 z-[5]" aria-hidden>
           {PARTICLES.map(([x, y, s, d], k) => (
             <span key={k} className="gold-particle" style={{ left: `${x}%`, top: `${y}%`, width: s, height: s, animationDelay: `${d}s` }} />
@@ -424,6 +474,10 @@ export function Hero() {
               ))}
             </div>
           </div>
+        </div>
+        <div aria-hidden className="scroll-cue pointer-events-none absolute bottom-5 left-1/2 z-10 hidden -translate-x-1/2 flex-col items-center gap-1.5 text-[#ecd28a] sm:flex">
+          <span className="text-[10px] font-bold uppercase tracking-[0.35em]">Scroll</span>
+          <span className="flex h-9 w-6 items-start justify-center rounded-full border border-[#c9a24b]/60 p-1.5"><span className="h-2 w-1 rounded-full bg-[#ecd28a]" /></span>
         </div>
       </div>
     </section>

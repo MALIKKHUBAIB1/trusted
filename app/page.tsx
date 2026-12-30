@@ -73,7 +73,7 @@ export default function Home() {
         <Reveal>
           <div className="img-zoom relative overflow-hidden rounded-3xl border border-[#c9a24b]/25">
             <Image src={aboutImage} alt="Premium home interior" width={1200} height={900} className="h-[300px] w-full object-cover sm:h-[420px]" />
-            <div className="absolute bottom-4 left-4 flex items-center gap-3 rounded-2xl bg-black/75 px-4 py-3 backdrop-blur">
+            <div className="on-media absolute bottom-4 left-4 flex items-center gap-3 rounded-2xl bg-black/75 px-4 py-3 backdrop-blur">
               <Image src="/logo-icon.png" alt="" width={80} height={62} className="h-11 w-auto rounded object-cover" />
               <div><p className="font-[family-name:var(--font-display)] font-bold text-[#ecd28a]">TrustBuild Estates</p>
               <p className="text-xs text-[#b8ab90]">Building Trust, Creating Homes</p></div>
@@ -100,7 +100,7 @@ export default function Home() {
       </section>
 
       {/* YEIDA / Greater Noida highlights */}
-      <section className="relative overflow-hidden border-y border-[#c9a24b]/20">
+      <section className="on-media relative overflow-hidden border-y border-[#c9a24b]/20">
         <Image src="/images/photo-1613490493576-7fde63acd811.jpg" alt="" fill sizes="100vw" className="object-cover" />
         <div className="absolute inset-0 bg-black/72" />
         <div className="relative mx-auto max-w-7xl px-4 py-20 sm:px-6">
