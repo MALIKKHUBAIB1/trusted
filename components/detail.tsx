@@ -4,10 +4,12 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { X, ChevronLeft, ChevronRight, Play, Download, Calculator, Expand, Plus } from "lucide-react";
 import type { Project } from "@/lib/data";
+import { lockScroll, unlockScroll } from "@/components/client";
 
 export function Gallery({ p }: { p: Project }) {
   const [open, setOpen] = useState(-1);
   const touchX = useRef<number | null>(null);
+  const touchY = useRef<number | null>(null);
   useEffect(() => {
     if (open < 0) return;
     const onKey = (e: KeyboardEvent) => {
@@ -15,9 +17,9 @@ export function Gallery({ p }: { p: Project }) {
       if (e.key === "ArrowRight") setOpen((v) => (v + 1) % p.gallery.length);
       if (e.key === "ArrowLeft") setOpen((v) => (v - 1 + p.gallery.length) % p.gallery.length);
     };
-    document.body.style.overflow = "hidden";
+    lockScroll();
     window.addEventListener("keydown", onKey);
-    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
+    return () => { unlockScroll(); window.removeEventListener("keydown", onKey); };
   }, [open, p.gallery.length]);
   return (
     <div>
@@ -45,12 +47,14 @@ export function Gallery({ p }: { p: Project }) {
       </div>
       {open >= 0 && (
         <div className="overlay-in fixed inset-0 z-[70] flex items-center justify-center bg-black/94 p-3 sm:p-4" onClick={() => setOpen(-1)} role="dialog" aria-label="Gallery"
-          onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+          onTouchStart={(e) => { touchX.current = e.touches[0].clientX; touchY.current = e.touches[0].clientY; }}
           onTouchEnd={(e) => {
-            if (touchX.current === null) return;
+            if (touchX.current === null || touchY.current === null) return;
             const dx = e.changedTouches[0].clientX - touchX.current;
-            if (Math.abs(dx) > 42) setOpen((open + (dx < 0 ? 1 : p.gallery.length - 1)) % p.gallery.length);
-            touchX.current = null;
+            const dy = e.changedTouches[0].clientY - touchY.current;
+            if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.5)
+              setOpen((open + (dx < 0 ? 1 : p.gallery.length - 1)) % p.gallery.length);
+            touchX.current = null; touchY.current = null;
           }}>
           <button className="absolute right-4 top-4 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[#c9a24b]/50 bg-black/60 text-[#ecd28a]" aria-label="Close"><X /></button>
           <button className="absolute left-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#c9a24b]/50 bg-black/60 text-[#ecd28a] sm:left-6" aria-label="Previous"
@@ -69,6 +73,13 @@ export function Gallery({ p }: { p: Project }) {
 
 export function VirtualTour({ p }: { p: Project }) {
   const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
+    lockScroll();
+    window.addEventListener("keydown", onKey);
+    return () => { unlockScroll(); window.removeEventListener("keydown", onKey); };
+  }, [open]);
   return (
     <>
       <button onClick={() => setOpen(true)} className="btn-gold flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-bold sm:flex-none sm:px-6 sm:text-base"><Play size={18} /> Virtual Tour</button>
@@ -145,8 +156,14 @@ export function FloorPlans({ p }: { p: Project }) {
   const track = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
-  const update = () => { const el = track.current; if (!el) return;
-    setCanPrev(el.scrollLeft > 8); setCanNext(el.scrollLeft < el.scrollWidth - el.clientWidth - 8); };
+  const scrollRaf = useRef(0);
+  const update = () => {
+    cancelAnimationFrame(scrollRaf.current);
+    scrollRaf.current = requestAnimationFrame(() => {
+      const el = track.current; if (!el) return;
+      setCanPrev(el.scrollLeft > 8); setCanNext(el.scrollLeft < el.scrollWidth - el.clientWidth - 8);
+    });
+  };
   useEffect(() => { track.current?.scrollTo({ left: 0 }); const t = setTimeout(update, 60);
     window.addEventListener("resize", update); return () => { clearTimeout(t); window.removeEventListener("resize", update); }; }, [filter]);
   const move = (dir: 1 | -1) => { const el = track.current; if (!el) return;
@@ -170,7 +187,7 @@ export function FloorPlans({ p }: { p: Project }) {
         </div>
       </div>
       <div key={filter} ref={track} onScroll={update}
-        className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-2 sm:-mx-6 sm:gap-6 sm:px-6">
+        className="no-scrollbar -mx-4 mt-6 flex snap-x snap-proximity gap-4 overflow-x-auto scroll-smooth px-4 pb-2 sm:-mx-6 sm:gap-6 sm:px-6">
         {list.map((c, i) => (
           <div key={i} data-plan className="fade-up w-[88%] shrink-0 snap-start lg:w-[calc(50%-12px)]" style={{ animationDelay: `${i * 100}ms` }}>
             <PlanCard p={p} c={c} />
@@ -219,9 +236,9 @@ export function Walkthrough({ p }: { p: Project }) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
-    document.body.style.overflow = "hidden";
+    lockScroll();
     window.addEventListener("keydown", onKey);
-    return () => { document.body.style.overflow = ""; window.removeEventListener("keydown", onKey); };
+    return () => { unlockScroll(); window.removeEventListener("keydown", onKey); };
   }, [open]);
   return (
     <>

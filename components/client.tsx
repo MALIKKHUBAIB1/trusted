@@ -9,6 +9,19 @@ import {
 } from "lucide-react";
 import { projects, cities, types, SAMPLE_NOTE, type Project } from "@/lib/data";
 
+/* Scroll lock that actually locks: body overflow alone does not stop
+   wheel/touch scrolling here (html has overflow-x: clip, so the viewport
+   scroller is the html element) — the page used to scroll behind the
+   intro/lightbox. Lock both, restore both. */
+export function lockScroll() {
+  document.documentElement.style.overflow = "hidden";
+  document.body.style.overflow = "hidden";
+}
+export function unlockScroll() {
+  document.documentElement.style.overflow = "";
+  document.body.style.overflow = "";
+}
+
 /* ---------- scroll reveal ---------- */
 export function Reveal({ children, className = "", delay = 0, variant = "up" }: {
   children: React.ReactNode; className?: string; delay?: number;
@@ -44,18 +57,25 @@ const WINDOWS =
 
 export function IntroPreloader() {
   const [state, setState] = useState<"hidden" | "show" | "out">("hidden");
+  const timers = useRef<number[]>([]);
   useEffect(() => {
     try {
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     } catch { /* play intro anyway */ }
     setState("show");
-    document.body.style.overflow = "hidden";
-    const t1 = setTimeout(() => setState("out"), 3050);
-    const t2 = setTimeout(() => { setState("hidden"); document.body.style.overflow = ""; }, 3750);
-    return () => { clearTimeout(t1); clearTimeout(t2); document.body.style.overflow = ""; };
+    lockScroll();
+    timers.current = [
+      window.setTimeout(() => setState("out"), 3050),
+      window.setTimeout(() => { setState("hidden"); unlockScroll(); }, 3750),
+    ];
+    return () => { timers.current.forEach(clearTimeout); unlockScroll(); };
   }, []);
   if (state === "hidden") return null;
-  const skip = () => { setState("out"); setTimeout(() => { setState("hidden"); document.body.style.overflow = ""; }, 650); };
+  const skip = () => {
+    timers.current.forEach(clearTimeout);
+    setState("out");
+    timers.current = [window.setTimeout(() => { setState("hidden"); unlockScroll(); }, 650)];
+  };
   const draw = (d: number, dur: number) => ({ "--d": `${d}s`, "--dur": `${dur}s` } as React.CSSProperties);
   return (
     <div className={`no-print fixed inset-0 z-[100] flex flex-col items-center justify-center bg-black ${state === "out" ? "intro-out" : ""}`}
@@ -127,7 +147,8 @@ export function EnquireTab() {
 export function BackToTop() {
   const [show, setShow] = useState(false);
   useEffect(() => {
-    const f = () => setShow(window.scrollY > 700);
+    let cur = false;
+    const f = () => { const v = window.scrollY > 700; if (v !== cur) { cur = v; setShow(v); } };
     f(); window.addEventListener("scroll", f, { passive: true });
     return () => window.removeEventListener("scroll", f);
   }, []);
@@ -151,8 +172,15 @@ export function DetailSubNav({ items }: { items: { id: string; label: string }[]
   }, [items]);
   const navRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    navRef.current?.querySelector(`[data-pill="${active}"]`)
-      ?.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    // Centre the active pill by scrolling ONLY the pill row. scrollIntoView
+    // also scrolls the page, which fought the anchor smooth-scroll: clicking
+    // a pill started towards the section, then reversed and stopped far
+    // short as scrollspy changed the active pill mid-flight.
+    const nav = navRef.current;
+    const pill = nav?.querySelector<HTMLElement>(`[data-pill="${active}"]`);
+    if (!nav || !pill) return;
+    const left = pill.offsetLeft - (nav.clientWidth - pill.offsetWidth) / 2;
+    if (Math.abs(nav.scrollLeft - left) > 4) nav.scrollTo({ left, behavior: "smooth" });
   }, [active]);
   return (
     <nav aria-label="Project sections"
@@ -253,12 +281,13 @@ export function Header() {
     if (pathname === "/") { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }
   };
   useEffect(() => {
-    const f = () => setScrolled(window.scrollY > 24);
+    let cur = false;
+    const f = () => { const v = window.scrollY > 24; if (v !== cur) { cur = v; setScrolled(v); } };
     f(); window.addEventListener("scroll", f, { passive: true });
     return () => window.removeEventListener("scroll", f);
   }, []);
   return (
-    <header className={`site-header fixed inset-x-0 top-0 z-50 transition-all duration-500 ${scrolled ? "header-scrolled bg-black/90 backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,0,.6)]" : "bg-gradient-to-b from-black/80 to-transparent"}`}>
+    <header className={`site-header fixed inset-x-0 top-0 z-50 transition-[background-color,box-shadow] duration-500 ${scrolled ? "header-scrolled bg-black/90 backdrop-blur-md shadow-[0_10px_40px_rgba(0,0,0,.6)]" : "bg-gradient-to-b from-black/80 to-transparent"}`}>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2 sm:px-6">
         <Link href="/" onClick={goHome} className="flex items-center gap-3" aria-label="TrustBuild Estates home">
           <Image src="/logo-icon.png" alt="TrustBuild Estates logo" width={120} height={92} className="h-10 w-auto rounded-md object-cover sm:h-14" priority />
@@ -382,6 +411,7 @@ export function Hero() {
   const [i, setI] = useState(0);
   const heroRef = useRef<HTMLElement>(null);
   const touchX = useRef<number | null>(null);
+  const touchY = useRef<number | null>(null);
   useEffect(() => {
     const el = heroRef.current; if (!el) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -412,12 +442,16 @@ export function Hero() {
   };
   return (
     <section ref={heroRef} className="hero-parallax on-media relative overflow-hidden"
-      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; }}
+      onTouchStart={(e) => { touchX.current = e.touches[0].clientX; touchY.current = e.touches[0].clientY; }}
       onTouchEnd={(e) => {
-        if (touchX.current === null) return;
+        if (touchX.current === null || touchY.current === null) return;
         const dx = e.changedTouches[0].clientX - touchX.current;
-        if (Math.abs(dx) > 48) setI((v) => (v + (dx < 0 ? 1 : SLIDES.length - 1)) % SLIDES.length);
-        touchX.current = null;
+        const dy = e.changedTouches[0].clientY - touchY.current;
+        // Only a clearly horizontal swipe changes the slide; a vertical
+        // scroll starting on the hero must not flip slides.
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5)
+          setI((v) => (v + (dx < 0 ? 1 : SLIDES.length - 1)) % SLIDES.length);
+        touchX.current = null; touchY.current = null;
       }}>
       <div className="relative h-[100svh] min-h-[600px] sm:h-[92svh] sm:min-h-[620px]">
         {SLIDES.map((s, idx) => (
@@ -493,12 +527,16 @@ export function TopPicks() {
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
   const [activeCard, setActiveCard] = useState(0);
+  const scrollRaf = useRef(0);
   const updateArrows = () => {
-    const el = track.current; if (!el) return;
-    setCanPrev(el.scrollLeft > 8);
-    setCanNext(el.scrollLeft < el.scrollWidth - el.clientWidth - 8);
-    const card = el.querySelector<HTMLElement>("[data-card]");
-    if (card) setActiveCard(Math.min(list.length - 1, Math.round(el.scrollLeft / (card.offsetWidth + 16))));
+    cancelAnimationFrame(scrollRaf.current);
+    scrollRaf.current = requestAnimationFrame(() => {
+      const el = track.current; if (!el) return;
+      setCanPrev(el.scrollLeft > 8);
+      setCanNext(el.scrollLeft < el.scrollWidth - el.clientWidth - 8);
+      const card = el.querySelector<HTMLElement>("[data-card]");
+      if (card) setActiveCard(Math.min(list.length - 1, Math.round(el.scrollLeft / (card.offsetWidth + 16))));
+    });
   };
   useEffect(() => {
     const el = track.current; if (!el) return;
@@ -530,7 +568,7 @@ export function TopPicks() {
         </div>
       </div>
       <div key={cat} ref={track} onScroll={updateArrows}
-        className="no-scrollbar -mx-4 mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth px-4 pb-2 sm:-mx-6 sm:mt-8 sm:gap-6 sm:px-6">
+        className="no-scrollbar -mx-4 mt-6 flex snap-x snap-proximity gap-4 overflow-x-auto scroll-smooth px-4 pb-2 sm:-mx-6 sm:mt-8 sm:gap-6 sm:px-6">
         {list.map((p, idx) => (
           <div key={p.slug} data-card className="fade-up w-[82%] shrink-0 snap-start sm:w-[calc(50%-12px)] lg:w-[calc(33.333%-16px)]"
             style={{ animationDelay: `${idx * 90}ms` }}>

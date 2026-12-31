@@ -173,7 +173,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
           <section id="emi" className="scroll-mt-36"><Reveal><EmiCalculator /></Reveal></section>
         </div>
 
-        <aside id="enquire" className="no-scrollbar space-y-6 scroll-mt-36 lg:sticky lg:top-36 lg:max-h-[calc(100vh-10rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
+        <aside id="enquire" className="space-y-6 scroll-mt-36 lg:sticky lg:top-36 lg:max-h-[calc(100dvh-10rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
           <Reveal><EnquiryForm projectName={p.name} kind="Enquiry" /></Reveal>
           <Reveal delay={120}><EnquiryForm projectName={p.name} kind="Callback" /></Reveal>
         </aside>
