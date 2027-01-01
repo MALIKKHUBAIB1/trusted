@@ -1,10 +1,13 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
-import { projects, cities, types, statuses } from "@/lib/data";
-import { ProjectCard } from "./client";
+import { types, statuses } from "@/lib/data";
+import { ProjectCard, Reveal } from "./client";
+import { useCms } from "./cms";
 
 export default function Listing() {
+  const { projects: cmsProjects } = useCms();
+  const cities = [...new Set(cmsProjects.map((project) => project.city))];
   const [q, setQ] = useState(""); const [city, setCity] = useState(""); const [type, setType] = useState("");
   const [bhk, setBhk] = useState(""); const [status, setStatus] = useState(""); const [sort, setSort] = useState("featured");
   useEffect(() => {
@@ -12,7 +15,7 @@ export default function Listing() {
     setCity(p.get("city") || ""); setType(p.get("type") || ""); setBhk(p.get("bhk") || "");
   }, []);
   const list = useMemo(() => {
-    let r = projects.filter((p) =>
+    let r = cmsProjects.filter((p) =>
       (!city || p.city === city) && (!type || p.type === type) && (!status || p.status === status) &&
       (!bhk || p.bhk.includes(Number(bhk))) &&
       (!q || `${p.name} ${p.location} ${p.city} ${p.type}`.toLowerCase().includes(q.toLowerCase())));
@@ -20,7 +23,7 @@ export default function Listing() {
     if (sort === "city") r = [...r].sort((a, b) => a.city.localeCompare(b.city));
     if (sort === "featured") r = [...r].sort((a, b) => Number(b.featured || false) - Number(a.featured || false));
     return r;
-  }, [q, city, type, bhk, status, sort]);
+  }, [q, city, type, bhk, status, sort, cmsProjects]);
   const sel = "min-h-[48px] w-full rounded-xl border border-white/15 bg-[#141210] px-3.5 py-3 text-base text-[#f5efe3] sm:px-4 sm:text-sm";
   return (
     <div>

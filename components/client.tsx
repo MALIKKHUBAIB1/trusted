@@ -7,7 +7,8 @@ import {
   MapPin, BedDouble, Maximize, Building2, Phone, MessageCircle, Menu, X,
   ChevronDown, ChevronLeft, ChevronRight, Search, ArrowUp, Plus, ShieldCheck, BadgeCheck, Handshake, KeyRound, ArrowRight, CheckCircle2, Sun, Moon,
 } from "lucide-react";
-import { projects, cities, types, SAMPLE_NOTE, type Project } from "@/lib/data";
+import { types, SAMPLE_NOTE, type Project } from "@/lib/data";
+import { useCms } from "@/components/cms";
 
 /* Scroll lock that actually locks: body overflow alone does not stop
    wheel/touch scrolling here (html has overflow-x: clip, so the viewport
@@ -153,7 +154,7 @@ export function IntroPreloader() {
 export function EnquireTab() {
   return (
     <Link href="/contact" aria-label="Enquire now"
-      className="enquire-tab btn-gold no-print fixed right-0 top-1/2 z-40 hidden rounded-l-xl px-2.5 py-5 text-sm font-bold tracking-[0.2em] shadow-[0_10px_30px_rgba(0,0,0,.55)] md:block">
+      className="enquire-tab btn-gold no-print fixed right-0 top-1/2 z-40 hidden rounded-l-xl px-2.5 py-5 text-sm font-bold tracking-[0.2em] shadow-[0_10px_30px_rgba(0,0,0,.55)] lg:block">
       ENQUIRE NOW
     </Link>
   );
@@ -292,6 +293,7 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const pathname = usePathname();
+  const { settings } = useCms();
   const goHome = (e: React.MouseEvent) => {
     setOpen(false);
     if (pathname === "/") { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }
@@ -308,11 +310,11 @@ export function Header() {
         <Link href="/" onClick={goHome} className="flex items-center gap-3" aria-label="TrustBuild Estates home">
           <Image src="/logo-icon.png" alt="TrustBuild Estates logo" width={120} height={92} className="h-10 w-auto rounded-md object-cover sm:h-14" priority />
           <span className="leading-tight">
-            <span className="block font-[family-name:var(--font-display)] text-base font-bold tracking-wide text-[#ecd28a] sm:text-xl">TRUSTBUILD</span>
-            <span className="block text-[10px] tracking-[0.45em] text-[#b8ab90]">ESTATES</span>
+            <span className="block font-[family-name:var(--font-display)] text-lg font-bold tracking-wide text-[#ecd28a] sm:text-xl">{settings.brandName}</span>
+            <span className="block text-[10px] tracking-[0.45em] text-[#b8ab90]">{settings.tagline}</span>
           </span>
         </Link>
-        <nav className="hidden items-center gap-8 md:flex">
+        <nav className="hidden items-center gap-8 lg:flex">
           {NAV.map(([label, href]) => (
             <Link key={href} href={href} onClick={href === "/" ? goHome : undefined} className="group relative inline-flex min-h-[44px] items-center text-sm font-medium text-[#f5efe3]/85 transition hover:text-[#ecd28a]">
               {label}<span className="absolute -bottom-1 left-0 h-px w-0 bg-[#c9a24b] transition-all duration-300 group-hover:w-full" />
@@ -321,13 +323,13 @@ export function Header() {
           <ThemeToggle />
           <Link href="/contact" className="btn-gold rounded-full px-5 py-2.5 text-sm font-bold">Free Consultation</Link>
         </nav>
-        <span className="flex items-center gap-2 md:hidden"><ThemeToggle />
+        <span className="flex items-center gap-2 lg:hidden"><ThemeToggle />
         <button onClick={() => setOpen(!open)} className="flex h-11 w-11 items-center justify-center rounded-lg border border-[#c9a24b]/40 text-[#ecd28a]" aria-label="Menu">
           {open ? <X size={22} /> : <Menu size={22} />}
         </button></span>
       </div>
       {open && (
-        <nav className="mobile-menu menu-in border-t border-[#c9a24b]/20 bg-black/95 px-6 py-4 md:hidden">
+        <nav className="mobile-menu menu-in border-t border-[#c9a24b]/20 bg-black/95 px-6 py-4 lg:hidden">
           {NAV.map(([label, href]) => (
             <Link key={href} href={href} onClick={href === "/" ? goHome : () => setOpen(false)} className="flex min-h-[48px] items-center text-base text-[#f5efe3]">{label}</Link>
           ))}
@@ -339,16 +341,18 @@ export function Header() {
 }
 
 export function Footer() {
+  const { settings } = useCms();
   return (
     <footer className="border-t border-[#c9a24b]/20 bg-[#070605]">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
         <div className="md:col-span-2">
           <Image src="/logo.png" alt="TrustBuild Estates" width={400} height={330} className="h-24 w-auto rounded-xl object-cover sm:h-28" />
           <p className="mt-4 max-w-md text-sm leading-relaxed text-[#b8ab90]">
-            Building Trust, Creating Homes. TrustBuild Estates helps you discover residential, commercial and plot
-            opportunities across Greater Noida, YEIDA and Noida — with a transparent, end-to-end process.
+            {settings.footerDescription}
           </p>
-          <p className="mt-3 text-xs text-[#b8ab90]/70">Listings shown are sample listings until real project data is published.</p>
+          <p className="mt-3 text-xs text-[#b8ab90]/70">
+            {settings.address}
+          </p>
         </div>
         <div>
           <h4 className="font-[family-name:var(--font-display)] text-lg text-[#ecd28a]">Explore</h4>
@@ -364,19 +368,24 @@ export function Footer() {
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/5 px-16 py-5 text-center sm:px-4 text-xs text-[#b8ab90]/70">
-        © {new Date().getFullYear()} TrustBuild Estates. Sample website — real contact details, RERA and project data to be added before launch.
+      <div className="border-t border-white/5 px-4 py-5 text-center text-xs text-[#b8ab90]/70">
+        © {new Date().getFullYear()} {settings.brandName} {settings.footerCopyright}
       </div>
     </footer>
   );
 }
 
 export function StickyCTA() {
+  const { settings } = useCms();
+  const phoneHref = settings.phone ? `tel:${settings.phone.replace(/[^+\d]/g, "")}` : "#enquire";
+  const whatsappHref = settings.whatsapp
+    ? `https://wa.me/${settings.whatsapp.replace(/\D/g, "")}`
+    : "#enquire";
   return (
     <div className="sticky-cta no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-3 border-t border-[#c9a24b]/30 bg-black/92 backdrop-blur md:hidden">
-      <a href="#enquire" className="flex min-h-[52px] items-center justify-center gap-1.5 py-3.5 text-sm font-semibold text-[#ecd28a] active:bg-white/5"><Phone size={16} /> Call</a>
+      <a href={phoneHref} className="flex min-h-[52px] items-center justify-center gap-1.5 py-3.5 text-sm font-semibold text-[#ecd28a] active:bg-white/5"><Phone size={16} /> Call</a>
       <Link href="/contact" className="btn-gold flex min-h-[52px] items-center justify-center gap-1.5 py-3.5 text-sm font-bold">Enquire Now</Link>
-      <a href="#enquire" className="flex min-h-[52px] items-center justify-center gap-1.5 py-3.5 text-sm font-semibold text-[#ecd28a] active:bg-white/5"><MessageCircle size={16} /> WhatsApp</a>
+      <a href={whatsappHref} target={settings.whatsapp ? "_blank" : undefined} rel="noreferrer" className="flex min-h-[52px] items-center justify-center gap-1.5 py-3.5 text-sm font-semibold text-[#ecd28a] active:bg-white/5"><MessageCircle size={16} /> WhatsApp</a>
     </div>
   );
 }
@@ -445,12 +454,19 @@ export function Hero() {
     return () => { window.removeEventListener("scroll", onScroll); cancelAnimationFrame(raf); };
   }, []);
   const router = useRouter();
+  const { settings, projects: cmsProjects } = useCms();
+  const cities = [...new Set(cmsProjects.map((project) => project.city))];
+  const slides: { kicker: string; title: string; description: string; image: string }[] =
+    settings.heroSlides.length
+      ? settings.heroSlides
+      : SLIDES.map((slide) => ({ ...slide, image: slide.img, description: settings.heroDescription }));
+  const activeIndex = i % slides.length;
   const [city, setCity] = useState(""); const [type, setType] = useState(""); const [bhk, setBhk] = useState("");
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const t = setTimeout(() => setI((v) => (v + 1) % SLIDES.length), 5200);
-    return () => clearTimeout(t);
-  }, [i]);
+    const t = setInterval(() => setI((v) => (v + 1) % slides.length), 5200);
+    return () => clearInterval(t);
+  }, [slides.length]);
   const search = () => {
     const q = new URLSearchParams();
     if (city) q.set("city", city); if (type) q.set("type", type); if (bhk) q.set("bhk", bhk);
@@ -466,14 +482,14 @@ export function Hero() {
         // Only a clearly horizontal swipe changes the slide; a vertical
         // scroll starting on the hero must not flip slides.
         if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.5)
-          setI((v) => (v + (dx < 0 ? 1 : SLIDES.length - 1)) % SLIDES.length);
+          setI((v) => (v + (dx < 0 ? 1 : slides.length - 1)) % slides.length);
         touchX.current = null; touchY.current = null;
       }}>
-      <div className="relative h-[100svh] min-h-[600px] sm:h-[92svh] sm:min-h-[620px]">
-        {SLIDES.map((s, idx) => (
-          <div key={s.kicker} className={`absolute inset-0 transition-opacity duration-[1400ms] ${idx === i ? "opacity-100" : "opacity-0"}`}>
-            <Image src={`/images/${s.img}.jpg`} alt="" fill priority={idx === 0}
-              sizes="100vw" className={`object-cover ${idx === i ? "kenburns-active" : ""}`} />
+      <div className="relative min-h-[100svh] sm:h-[92svh] sm:min-h-[620px]">
+        {slides.map((s, idx) => (
+          <div key={s.kicker} className={`absolute inset-0 transition-opacity duration-[1400ms] ${idx === activeIndex ? "opacity-100" : "opacity-0"}`}>
+            <Image src={s.image.startsWith("/") || s.image.startsWith("http") ? s.image : `/images/${s.image}.jpg`} alt="" fill priority={idx === 0}
+              sizes="100vw" className={`object-cover ${idx === activeIndex ? "kenburns-active" : ""}`} />
           </div>
         ))}
         <div className="hero-fade absolute inset-0 bg-gradient-to-b from-black/55 via-black/20 to-[#0a0908]" />
@@ -482,21 +498,22 @@ export function Hero() {
             <span key={k} className="gold-particle" style={{ left: `${x}%`, top: `${y}%`, width: s, height: s, animationDelay: `${d}s` }} />
           ))}
         </div>
-        <div className="hero-content relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-center px-4 pb-16 pt-20 sm:px-6 sm:pb-0 sm:pt-24">
-          <div className="fade-up">
-            <p className="text-[11px] font-bold uppercase leading-relaxed tracking-[0.32em] text-[#ecd28a] sm:text-xs sm:tracking-[0.4em]">Residential • Commercial • Plots • Investment</p>
-            <p className="mt-2 text-sm text-[#d8cdb2]">Greater Noida · YEIDA · Noida</p>
+        <div className="hero-content relative z-10 mx-auto flex min-h-[100svh] max-w-7xl flex-col justify-center px-4 py-24 sm:h-full sm:min-h-0 sm:px-6 sm:py-16">
+          <div className="fade-up flex items-center gap-4">
+            <video src="/logo-animation.mp4" poster="/logo-poster.jpg" autoPlay muted loop playsInline
+              className="floaty hidden h-28 w-28 rounded-2xl object-cover ring-1 ring-[#c9a24b]/50 sm:block" aria-label="TrustBuild Estates logo animation" />
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.4em] text-[#ecd28a]">{slides.map((slide) => slide.kicker).join(" • ")}</p>
+              <p className="mt-2 text-sm text-[#d8cdb2]">{settings.address}</p>
+            </div>
           </div>
-          <div key={i}>
-          <h1 className="fade-up d1 mt-6 max-w-3xl font-[family-name:var(--font-display)] text-[2.45rem] font-bold leading-[1.06] sm:text-6xl lg:text-7xl">
-            <span className="gold-text">{SLIDES[i].kicker}</span>
-            <span className="mt-2 block text-[#f5efe3]">{SLIDES[i].title}</span>
+          <h1 key={activeIndex} className="fade-up d1 mt-6 max-w-3xl font-[family-name:var(--font-display)] text-[2.45rem] font-bold leading-[1.06] sm:text-6xl lg:text-7xl">
+            <span className="gold-text">{slides[activeIndex].kicker}</span>
+            <span className="mt-2 block text-[#f5efe3]">{slides[activeIndex].title}</span>
           </h1>
           <p className="fade-up d2 mt-4 max-w-xl text-[15px] leading-relaxed text-[#e6dcc4] sm:mt-5 sm:text-lg">
-            Building Trust, Creating Homes. Verified options, transparent process and end-to-end assistance —
-            from shortlist to site visit to booking.
+            {slides[activeIndex].description}
           </p>
-          </div>
           <div className="fade-up d3 mt-6 max-w-3xl rounded-2xl border border-[#c9a24b]/35 bg-black/65 p-2.5 backdrop-blur-md sm:mt-8 sm:p-3">
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-[1fr_1fr_1fr_auto]">
               <select value={city} onChange={(e) => setCity(e.target.value)} aria-label="City" className="col-span-2 rounded-xl sm:col-span-1 border border-white/15 bg-white/5 px-4 py-3 text-sm text-[#f5efe3]">
@@ -512,13 +529,13 @@ export function Hero() {
             </div>
           </div>
           <div className="fade-up d4 mt-5 flex items-center gap-4 sm:mt-8">
-            <span className="font-[family-name:var(--font-display)] text-lg text-[#ecd28a]">0{i + 1} <span className="text-[#b8ab90]">/ 04</span></span>
+            <span className="font-[family-name:var(--font-display)] text-lg text-[#ecd28a]">{String(activeIndex + 1).padStart(2, "0")} <span className="text-[#b8ab90]">/ {String(slides.length).padStart(2, "0")}</span></span>
             <div className="flex gap-2">
-              {SLIDES.map((s, idx) => (
+              {slides.map((s, idx) => (
                 <button key={s.kicker} onClick={() => setI(idx)} aria-label={`Slide ${idx + 1}: ${s.kicker}`}
                   className="flex h-11 items-center">
-                  <span className={`relative block h-1.5 overflow-hidden rounded-full transition-all duration-500 ${idx === i ? "w-14 bg-white/25" : "w-5 bg-white/30"}`}>
-                    {idx === i && <span key={i} className="progress-fill absolute inset-0 rounded-full bg-[#c9a24b]" />}
+                  <span className={`relative block h-1.5 overflow-hidden rounded-full transition-all duration-500 ${idx === activeIndex ? "w-14 bg-white/25" : "w-5 bg-white/30"}`}>
+                    {idx === activeIndex && <span key={activeIndex} className="progress-fill absolute inset-0 rounded-full bg-[#c9a24b]" />}
                   </span>
                 </button>
               ))}
@@ -537,8 +554,9 @@ export function Hero() {
 /* ---------- top picks filter ---------- */
 export function TopPicks() {
   const [cat, setCat] = useState("All");
+  const { projects: cmsProjects } = useCms();
   const cats = ["All", ...types];
-  const list = projects.filter((p) => cat === "All" || p.type === cat).slice(0, 6);
+  const list = cmsProjects.filter((p) => cat === "All" || p.type === cat).slice(0, 6);
   const track = useRef<HTMLDivElement>(null);
   const [canPrev, setCanPrev] = useState(false);
   const [canNext, setCanNext] = useState(true);
@@ -560,7 +578,7 @@ export function TopPicks() {
     const t = setTimeout(updateArrows, 60);
     window.addEventListener("resize", updateArrows);
     return () => { clearTimeout(t); window.removeEventListener("resize", updateArrows); };
-  }, [cat]);
+  }, [cat, list.length]);
   const scrollByCard = (dir: 1 | -1) => {
     const el = track.current; if (!el) return;
     const card = el.querySelector<HTMLElement>("[data-card]");
@@ -604,6 +622,7 @@ export function TopPicks() {
 
 /* ---------- enquiry / callback form ---------- */
 export function EnquiryForm({ projectName = "", kind = "Enquiry" }: { projectName?: string; kind?: "Enquiry" | "Callback" | "Consultation" }) {
+  const { settings } = useCms();
   const [form, setForm] = useState({ name: "", phone: "", email: "", message: "", time: "" });
   const [err, setErr] = useState(""); const [done, setDone] = useState(false);
   const submit = (e: React.FormEvent) => {
@@ -625,8 +644,8 @@ export function EnquiryForm({ projectName = "", kind = "Enquiry" }: { projectNam
   );
   const field = "w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3.5 text-base sm:py-3 sm:text-sm text-[#f5efe3] placeholder:text-[#b8ab90]/70 transition";
   return (
-    <form onSubmit={submit} className="rounded-2xl border border-[#c9a24b]/30 bg-[#141210]/90 p-5 sm:p-8" noValidate>
-      <div className="mb-4 flex items-center gap-3"><Image src="/logo-icon.png" alt="TrustBuild Estates" width={80} height={62} className="h-11 w-auto rounded object-cover" /><span className="text-xs font-bold uppercase tracking-[0.3em] text-[#c9a24b]">TrustBuild Estates</span></div>
+    <form onSubmit={submit} className="rounded-2xl border border-[#c9a24b]/30 bg-[#141210]/90 p-6 sm:p-8" noValidate>
+      <div className="mb-4 flex items-center gap-3"><Image src="/logo-icon.png" alt={settings.brandName} width={80} height={62} className="h-11 w-auto rounded object-cover" /><span className="text-xs font-bold uppercase tracking-[0.3em] text-[#c9a24b]">{settings.brandName}</span></div>
       <h3 className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#f5efe3]">
         {kind === "Callback" ? "Request a Callback" : kind === "Consultation" ? "Book a Free Consultation" : "Enquire Now"}
       </h3>

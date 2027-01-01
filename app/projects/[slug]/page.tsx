@@ -1,23 +1,12 @@
-import type { Metadata } from "next";
+"use client";
+
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { useParams } from "next/navigation";
 import { MapPin, BedDouble, Maximize, Building2, Check, ChevronRight } from "lucide-react";
-import { projects, SAMPLE_NOTE } from "@/lib/data";
 import { Reveal, EnquiryForm, ProjectCard, DetailSubNav } from "@/components/client";
 import { Gallery, VirtualTour, BrochureButton, FloorPlans, EmiCalculator, SpecsAccordion, Walkthrough } from "@/components/detail";
-
-export function generateStaticParams() { return projects.map((p) => ({ slug: p.slug })); }
-
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
-  const { slug } = await params;
-  const p = projects.find((x) => x.slug === slug);
-  if (!p) return {};
-  return {
-    title: `${p.name} — ${p.location}`,
-    description: `${p.tagline} ${p.type} in ${p.location}. Price on request. ${SAMPLE_NOTE}`,
-    openGraph: { title: p.name, description: p.tagline, images: [p.image] },
-  };
-}
+import { useCms } from "@/components/cms";
 
 function Head({ kicker, title }: { kicker: string; title: string }) {
   return (
@@ -29,11 +18,13 @@ function Head({ kicker, title }: { kicker: string; title: string }) {
   );
 }
 
-export default async function ProjectDetail({ params }: { params: Promise<{ slug: string }> }) {
-  const { slug } = await params;
-  const p = projects.find((x) => x.slug === slug);
+export default function ProjectDetail() {
+  const params = useParams<{ slug: string }>();
+  const { projects: cmsProjects, settings } = useCms();
+  const slug = params.slug;
+  const p = cmsProjects.find((x) => x.slug === slug);
   if (!p) notFound();
-  const similar = projects.filter((x) => x.slug !== p.slug && (x.city === p.city || x.type === p.type)).slice(0, 3);
+  const similar = cmsProjects.filter((x) => x.slug !== p.slug && (x.city === p.city || x.type === p.type)).slice(0, 3);
   return (
     <div className="mx-auto max-w-7xl px-4 pb-24 pt-28 sm:px-6 md:pb-20">
       <nav className="fade-up flex flex-wrap items-center gap-1.5 text-sm text-[#b8ab90]">
@@ -76,7 +67,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
             </div>
           ))}
         </div>
-        <p className="mt-3 text-xs text-[#b8ab90]/80">{SAMPLE_NOTE} No RERA number is claimed for sample listings; verified RERA details will appear here for real projects.</p>
+        <p className="mt-3 text-xs text-[#b8ab90]/80">{settings.listingNote} {settings.projectDisclaimer}</p>
       </Reveal>
 
       <DetailSubNav items={[
@@ -148,7 +139,7 @@ export default async function ProjectDetail({ params }: { params: Promise<{ slug
                 </Reveal>
               ))}
             </div>
-            <p className="mt-4 text-xs text-[#b8ab90]/80">Sample amenity list — final amenities as per approved project documents.</p>
+            <p className="mt-4 text-xs text-[#b8ab90]/80">{settings.listingNote}</p>
           </section>
 
           <section id="specifications" className="scroll-mt-36">
