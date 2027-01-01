@@ -30,18 +30,34 @@ export function Reveal({ children, className = "", delay = 0, variant = "up" }: 
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = ref.current; if (!el) return;
-    const show = () => el.classList.add("in");
-    // Low threshold + early root margin: tall blocks (e.g. the enquiry form)
-    // must never stay ghosted after a mid-page reload.
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { show(); io.disconnect(); } },
+    let done = false;
+    let raf = 0;
+    const cleanup = () => {
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+    const show = () => { if (!done) { done = true; el.classList.add("in"); cleanup(); } };
+    // Reveal once the block's top reaches the lower viewport — OR if it is
+    // already above it. The "already above" half is the important one: an
+    // anchor jump (pill nav) or a fast fling can carry a block clean past
+    // the viewport between IntersectionObserver samples, and with opacity:0
+    // it then stayed invisible forever, leaving a huge blank gap where the
+    // section's height still was. Checking on scroll catches those.
+    const check = () => {
+      const r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight * 0.94) show();
+    };
+    const onScroll = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(check); };
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) show(); },
       { threshold: 0.02, rootMargin: "0px 0px 80px 0px" });
     io.observe(el);
-    // Safety net: if it is already on screen, reveal it no matter what.
-    const t = setTimeout(() => {
-      const r = el.getBoundingClientRect();
-      if (r.top < window.innerHeight && r.bottom > 0) show();
-    }, 1200);
-    return () => { io.disconnect(); clearTimeout(t); };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    check(); // mid-page reload / restored scroll position
+    const t = setTimeout(check, 1200); // after the intro unlocks scroll
+    return () => { clearTimeout(t); cleanup(); };
   }, []);
   const v = variant === "up" ? "" : `reveal-${variant}`;
   return <div ref={ref} className={`reveal ${v} ${className}`} style={{ transitionDelay: `${delay}ms` }}>{children}</div>;
