@@ -9,11 +9,11 @@ const sans = Inter({ subsets: ["latin"], variable: "--font-inter", weight: ["400
 
 export const metadata: Metadata = {
   title: { default: "TrustBuild Estates — Building Trust, Creating Homes", template: "%s | TrustBuild Estates" },
-  description: "Residential, commercial, plots and investment opportunities across Greater Noida, YEIDA and Noida. Verified options, transparent process, end-to-end assistance.",
+  description: "Residential, commercial, plots and investment opportunities across Chandigarh, Mohali and East Delhi. Verified options, transparent process, end-to-end assistance.",
   icons: { icon: "/favicon.png", apple: "/favicon.png" },
   openGraph: {
     title: "TrustBuild Estates — Building Trust, Creating Homes",
-    description: "Homes, commercial spaces and plots across Greater Noida, YEIDA and Noida.",
+    description: "Homes, commercial spaces and plots across Chandigarh, Mohali and East Delhi.",
     images: ["/logo-poster.jpg"],
     type: "website",
   },

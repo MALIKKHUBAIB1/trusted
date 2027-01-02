@@ -61,7 +61,7 @@ export default function About() {
           <h2 className="font-[family-name:var(--font-display)] text-3xl font-bold text-[#f5efe3] sm:text-4xl">{settings.aboutApproachTitle}</h2>
           <p className="mt-5 leading-relaxed text-[#b8ab90]">{settings.aboutApproachDescription}</p>
           <Link href="/projects" className="btn-gold mt-8 inline-flex items-center gap-2 rounded-full px-7 py-3.5 font-bold">Explore Projects <ArrowRight size={18} /></Link>
-          <p className="mt-5 text-xs text-[#b8ab90]/80">{settings.aboutNote}</p>
+          <p className="mt-5 leading-relaxed text-[#b8ab90]">{settings.aboutNote}</p>
         </Reveal>
         <Reveal delay={130}><div id="enquire"><EnquiryForm kind="Consultation" /></div></Reveal>
       </div>

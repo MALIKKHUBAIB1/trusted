@@ -4,7 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { useParams } from "next/navigation";
 import { MapPin, BedDouble, Maximize, Building2, Check, ChevronRight } from "lucide-react";
-import { Reveal, EnquiryForm, ProjectCard, DetailSubNav } from "@/components/client";
+import { Reveal, EnquiryRail, ProjectCard, DetailSubNav } from "@/components/client";
 import { Gallery, VirtualTour, BrochureButton, FloorPlans, EmiCalculator, SpecsAccordion, Walkthrough } from "@/components/detail";
 import { useCms } from "@/components/cms";
 
@@ -164,9 +164,10 @@ export default function ProjectDetail() {
           <section id="emi" className="scroll-mt-36"><Reveal><EmiCalculator /></Reveal></section>
         </div>
 
-        <aside id="enquire" className="space-y-6 scroll-mt-36 lg:sticky lg:top-36 lg:max-h-[calc(100dvh-10rem)] lg:self-start lg:overflow-y-auto lg:pr-1">
-          <Reveal><EnquiryForm projectName={p.name} kind="Enquiry" /></Reveal>
-          <Reveal delay={120}><EnquiryForm projectName={p.name} kind="Callback" /></Reveal>
+        {/* one compact rail card (Enquire/Callback toggle) — fits the
+            viewport under the sticky offset, so no internal scrollbar */}
+        <aside id="enquire" className="scroll-mt-36 lg:sticky lg:top-36 lg:self-start">
+          <Reveal><EnquiryRail projectName={p.name} /></Reveal>
         </aside>
       </div>
 

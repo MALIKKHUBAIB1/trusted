@@ -30,8 +30,8 @@ export default function Contact() {
           </Reveal>
           {[
             [MapPin, settings.contactOfficeLabel, settings.address],
-            [Phone, "Phone / WhatsApp", settings.phone || settings.whatsapp || "Use the consultation form"],
-            [Mail, "Email", settings.email || "Use the consultation form"],
+            [Phone, "Phone / WhatsApp", settings.phone || settings.whatsapp || "Chat on WhatsApp or call us — number to be published at launch; use the enquiry form meanwhile"],
+            [Mail, "Email", settings.email || "Email us your queries and the type of property you are interested in — address to be published at launch"],
             [Clock, "Working hours", settings.workingHours],
           ].map(([Icon, label, val]: any, i) => (
             <Reveal key={label} delay={i * 90}>

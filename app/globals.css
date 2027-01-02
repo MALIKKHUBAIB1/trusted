@@ -120,6 +120,22 @@ img, video { max-width: 100%; }
 /* Anchor offset lives in each section's scroll-mt-36; scroll-padding on
    top of it landed sections ~150px too low. */
 html { scroll-padding-top: 0; scrollbar-gutter: stable; }
+
+/* themed scrollbars — the default thick white bar clashed with the
+   black-gold theme (worst inside the old enquiry rail). Thin gold thumb
+   on a dark track; ivory track in light theme. */
+html { scrollbar-width: thin; scrollbar-color: #a8842f #100e0b; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #100e0b; }
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #a8842f, #c9a24b);
+  border-radius: 999px; border: 2px solid #100e0b;
+}
+::-webkit-scrollbar-thumb:hover { background: #ecd28a; }
+textarea, select { scrollbar-width: thin; scrollbar-color: #a8842f transparent; }
+html[data-theme="light"] { scrollbar-color: #b08a2e #f3ead8; }
+html[data-theme="light"] ::-webkit-scrollbar-track { background: #f3ead8; }
+html[data-theme="light"] ::-webkit-scrollbar-thumb { border-color: #f3ead8; }
 .gold-line { transform-origin: left; }
 .reveal .gold-line { transform: scaleX(0); transition: transform 1s cubic-bezier(.22,1,.36,1) .3s; }
 .reveal.in .gold-line { transform: scaleX(1); }

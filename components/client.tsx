@@ -152,9 +152,13 @@ export function IntroPreloader() {
 
 /* ---------- sticky vertical Enquire Now edge tab ---------- */
 export function EnquireTab() {
+  const pathname = usePathname();
+  // Project detail pages already carry the sticky enquiry rail on desktop;
+  // the edge tab next to it was redundant and looked clipped against it.
+  if (/^\/projects\/.+/.test(pathname || "")) return null;
   return (
     <Link href="/contact" aria-label="Enquire now"
-      className="enquire-tab btn-gold no-print fixed right-0 top-1/2 z-40 hidden rounded-l-xl px-2.5 py-5 text-sm font-bold tracking-[0.2em] shadow-[0_10px_30px_rgba(0,0,0,.55)] lg:block">
+      className="enquire-tab btn-gold no-print fixed right-3 top-1/2 z-40 hidden rounded-xl border border-[#c9a24b]/60 px-2.5 py-5 text-sm font-bold tracking-[0.2em] shadow-[0_10px_30px_rgba(0,0,0,.55)] lg:block">
       ENQUIRE NOW
     </Link>
   );
@@ -171,7 +175,7 @@ export function BackToTop() {
   }, []);
   return (
     <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })} aria-label="Back to top"
-      className={`back-top btn-gold no-print fixed bottom-20 right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full shadow-[0_12px_30px_rgba(0,0,0,.55)] md:bottom-6 md:right-6 ${show ? "show" : ""}`}>
+      className={`back-top btn-gold no-print fixed bottom-20 right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full shadow-[0_12px_30px_rgba(0,0,0,.55)] md:bottom-8 md:right-8 ${show ? "show" : ""}`}>
       <ArrowUp size={20} />
     </button>
   );
@@ -365,6 +369,12 @@ export function Footer() {
           <ul className="mt-4 space-y-2 text-sm text-[#b8ab90]">
             {types.map((t) => <li key={t}><Link className="footer-link" href={`/projects?type=${t}`}>{t === "Plot" ? "Plots" : t + "s"}</Link></li>)}
             <li><Link className="footer-link" href="/projects">Investment Options</Link></li>
+            <li><Link className="footer-link" href="/services">Our Services</Link></li>
+            <li><Link className="footer-link" href="/locations">Locations</Link></li>
+            <li><Link className="footer-link" href="/testimonials">Testimonials</Link></li>
+            <li><Link className="footer-link" href="/privacy">Privacy Policy</Link></li>
+            <li><Link className="footer-link" href="/terms">Terms &amp; Conditions</Link></li>
+            <li><Link className="footer-link" href="/disclaimer">Disclaimer</Link></li>
           </ul>
         </div>
       </div>
@@ -663,6 +673,67 @@ export function EnquiryForm({ projectName = "", kind = "Enquiry" }: { projectNam
         {err && <p className="text-sm text-red-300">{err}</p>}
         <button className="btn-gold glow-pulse rounded-xl px-6 py-3.5 font-bold">{kind === "Callback" ? "Request Callback" : "Submit Enquiry"}</button>
         <p className="text-center text-[11px] text-[#b8ab90]/70">No spam. Your details are used only to respond to this enquiry.</p>
+      </div>
+    </form>
+  );
+}
+
+/* ---------- detail-page enquiry rail: Enquire + Callback in ONE compact
+   card with a toggle. Two stacked full forms made the sticky rail taller
+   than the viewport, so it grew its own (white) internal scrollbar. This
+   card fits an 800px-tall viewport under the sticky offset with no
+   internal scroll. Same validation, same saved lead shape/messages. */
+export function EnquiryRail({ projectName = "" }: { projectName?: string }) {
+  const [kind, setKind] = useState<"Enquiry" | "Callback">("Enquiry");
+  const [form, setForm] = useState({ name: "", phone: "", email: "", message: "", time: "" });
+  const [err, setErr] = useState(""); const [done, setDone] = useState(false);
+  const submit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (form.name.trim().length < 2) return setErr("Please enter your name.");
+    if (!/^[+\d][\d\s-]{9,14}$/.test(form.phone.trim())) return setErr("Please enter a valid phone number.");
+    if (form.email && !/^\S+@\S+\.\S+$/.test(form.email)) return setErr("Please enter a valid email address.");
+    const leads = JSON.parse(localStorage.getItem("trustbuild_leads") || "[]");
+    leads.push({ ...form, kind, project: projectName || "General", at: new Date().toISOString() });
+    localStorage.setItem("trustbuild_leads", JSON.stringify(leads));
+    setErr(""); setDone(true);
+  };
+  if (done) return (
+    <div className="fade-up rounded-2xl border border-[#c9a24b]/40 bg-[#141210] p-6 text-center">
+      <CheckCircle2 className="mx-auto text-[#c9a24b]" size={40} />
+      <h3 className="mt-3 font-[family-name:var(--font-display)] text-xl text-[#ecd28a]">Thank you, {form.name.split(" ")[0]}!</h3>
+      <p className="mt-2 text-sm text-[#b8ab90]">Your {kind.toLowerCase()} request{projectName ? ` for ${projectName}` : ""} has been recorded. Our team will reach out shortly. <span className="block pt-1 text-xs">(Demo mode: saved in this browser; live delivery needs a backend.)</span></p>
+    </div>
+  );
+  const field = "min-h-[44px] w-full rounded-lg border border-white/15 bg-white/5 px-3.5 py-2.5 text-base text-[#f5efe3] placeholder:text-[#b8ab90]/70 transition sm:text-sm";
+  const tab = (active: boolean) =>
+    `flex min-h-[40px] flex-1 items-center justify-center rounded-lg px-3 text-sm font-bold transition ${active ? "btn-gold" : "text-[#b8ab90] hover:text-[#ecd28a]"}`;
+  return (
+    <form onSubmit={submit} className="rounded-2xl border border-[#c9a24b]/30 bg-[#141210]/90 p-5 shadow-[0_24px_50px_-24px_rgba(0,0,0,.8)]" noValidate>
+      <div className="flex items-center gap-2.5">
+        <Image src="/logo-icon.png" alt="TrustBuild Estates" width={80} height={62} className="h-8 w-auto rounded object-cover" />
+        <span className="text-[10px] font-bold uppercase tracking-[0.28em] text-[#c9a24b]">TrustBuild Estates</span>
+      </div>
+      <div className="mt-4 flex gap-1 rounded-xl border border-white/10 bg-white/5 p-1" role="tablist" aria-label="Enquiry type">
+        <button type="button" role="tab" aria-selected={kind === "Enquiry"} onClick={() => { setKind("Enquiry"); setErr(""); }} className={tab(kind === "Enquiry")}>Enquire</button>
+        <button type="button" role="tab" aria-selected={kind === "Callback"} onClick={() => { setKind("Callback"); setErr(""); }} className={tab(kind === "Callback")}>Callback</button>
+      </div>
+      <h3 className="mt-4 font-[family-name:var(--font-display)] text-xl font-bold leading-tight text-[#f5efe3]">
+        {kind === "Callback" ? "Request a Callback" : "Enquire Now"}
+      </h3>
+      {projectName && <p className="mt-0.5 text-[13px] text-[#b8ab90]">for <span className="text-[#ecd28a]">{projectName}</span></p>}
+      <div className="mt-3.5 grid gap-2.5">
+        <input className={field} placeholder="Your name *" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+        <input className={field} placeholder="Phone / WhatsApp number *" inputMode="tel" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
+        <input className={field} placeholder="Email (optional)" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
+        {kind === "Callback" && (
+          <select className={field} value={form.time} onChange={(e) => setForm({ ...form, time: e.target.value })} aria-label="Preferred time">
+            <option value="">Preferred callback time</option><option>Morning</option><option>Afternoon</option><option>Evening</option>
+          </select>
+        )}
+        <textarea className={field} rows={2} placeholder="What are you looking for? (location, budget, BHK…)" value={form.message} onChange={(e) => setForm({ ...form, message: e.target.value })} />
+        {err && <p className="text-sm text-red-300">{err}</p>}
+        <button className="btn-gold glow-pulse min-h-[48px] rounded-lg px-6 py-3 font-bold">{kind === "Callback" ? "Request Callback" : "Submit Enquiry"}</button>
+        <p className="text-center text-[11px] leading-snug text-[#b8ab90]/70">No spam. Your details are used only to respond to this enquiry.</p>
       </div>
     </form>
   );

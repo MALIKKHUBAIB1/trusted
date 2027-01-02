@@ -1,11 +1,20 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { useEffect, useMemo, useRef, useState } from "react";
 import { X, ChevronLeft, ChevronRight, Play, Download, Calculator, Expand, Plus } from "lucide-react";
 import type { Project } from "@/lib/data";
 import { lockScroll, unlockScroll } from "@/components/client";
+
+/* Modals must render in a portal on <body>: their triggers sit inside
+   .fade-up / .reveal-clip blocks whose retained transform/clip-path makes
+   them the containing block for position:fixed descendants, so an inline
+   "fixed inset-0" overlay was sized/offset to that block instead of the
+   viewport (tour image shifted/cropped, header visible behind). */
+function ModalPortal({ children }: { children: ReactNode }) {
+  return createPortal(children, document.body);
+}
 
 export function Gallery({ p }: { p: Project }) {
   const [open, setOpen] = useState(-1);
@@ -46,8 +55,9 @@ export function Gallery({ p }: { p: Project }) {
           </button>
         ))}
       </div>
-      {open >= 0 && createPortal(
-        <div className="overlay-in fixed inset-0 z-[100] flex items-center justify-center bg-black/94 p-3 sm:p-4" onClick={() => setOpen(-1)} role="dialog" aria-label="Gallery"
+      {open >= 0 && (
+        <ModalPortal>
+        <div className="overlay-in fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-3 backdrop-blur-sm sm:p-4" onClick={() => setOpen(-1)} role="dialog" aria-modal="true" aria-label="Gallery"
           onTouchStart={(e) => { touchX.current = e.touches[0].clientX; touchY.current = e.touches[0].clientY; }}
           onTouchEnd={(e) => {
             if (touchX.current === null || touchY.current === null) return;
@@ -66,7 +76,8 @@ export function Gallery({ p }: { p: Project }) {
           </div>
           <button className="absolute right-2 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-[#c9a24b]/50 bg-black/60 text-[#ecd28a] sm:right-6" aria-label="Next"
             onClick={(e) => { e.stopPropagation(); setOpen((open + 1) % p.gallery.length); }}><ChevronRight /></button>
-        </div>, document.body
+        </div>
+        </ModalPortal>
       )}
     </div>
   );
@@ -84,17 +95,19 @@ export function VirtualTour({ p }: { p: Project }) {
   return (
     <>
       <button onClick={() => setOpen(true)} className="btn-gold flex min-h-[48px] flex-1 items-center justify-center gap-2 rounded-full px-4 py-3 text-sm font-bold sm:flex-none sm:px-6 sm:text-base"><Play size={18} /> Virtual Tour</button>
-      {open && createPortal(
-        <div className="overlay-in fixed inset-0 z-[100] flex items-center justify-center bg-black/94 p-4" onClick={() => setOpen(false)} role="dialog" aria-label="Virtual tour">
-          <button onClick={() => setOpen(false)} className="absolute right-5 top-5 rounded-full border border-[#c9a24b]/50 p-2.5 text-[#ecd28a]" aria-label="Close"><X /></button>
-          <div className="modal-pop w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
-            <div className="relative h-[min(62svh,720px)] max-h-[calc(100svh-6rem)] overflow-hidden rounded-3xl">
+      {open && (
+        <ModalPortal>
+        <div className="overlay-in fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 backdrop-blur-sm" onClick={() => setOpen(false)} role="dialog" aria-modal="true" aria-label="Virtual tour">
+          <div className="modal-pop relative w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
+            <button autoFocus onClick={() => setOpen(false)} className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[#c9a24b]/50 bg-black/60 text-[#ecd28a] transition hover:bg-[#c9a24b] hover:text-black" aria-label="Close"><X /></button>
+            <div className="relative h-[60svh] overflow-hidden rounded-3xl ring-1 ring-[#c9a24b]/25 sm:h-[68svh]">
               <Image src={p.gallery[1] || p.image} alt="Sample virtual tour" fill sizes="100vw" className="pan360 object-cover" />
               <span className="absolute left-4 top-4 rounded-full bg-black/70 px-3.5 py-1.5 text-xs font-bold text-[#ecd28a]">SAMPLE VIRTUAL TOUR</span>
             </div>
             <p className="mt-4 text-center text-sm text-[#b8ab90]">This is a sample panoramic preview. A real 360° tour will be embedded here for live projects.</p>
           </div>
-        </div>, document.body
+        </div>
+        </ModalPortal>
       )}
     </>
   );
@@ -253,17 +266,19 @@ export function Walkthrough({ p }: { p: Project }) {
         </span>
         <span className="caption-overlay absolute bottom-5 left-5 font-[family-name:var(--font-display)] text-xl font-bold text-white">Watch the walkthrough</span>
       </button>
-      {open && createPortal(
-        <div className="overlay-in fixed inset-0 z-[100] flex items-center justify-center bg-black/94 p-4" onClick={() => setOpen(false)} role="dialog" aria-label="Walkthrough video">
-          <button onClick={() => setOpen(false)} className="absolute right-5 top-5 rounded-full border border-[#c9a24b]/50 p-2.5 text-[#ecd28a]" aria-label="Close"><X /></button>
-          <div className="modal-pop w-full max-w-4xl" onClick={(e) => e.stopPropagation()}>
-            <div className="relative h-[58svh] overflow-hidden rounded-3xl sm:h-[62vh]">
+      {open && (
+        <ModalPortal>
+        <div className="overlay-in fixed inset-0 z-[100] flex items-center justify-center bg-black/95 p-4 backdrop-blur-sm" onClick={() => setOpen(false)} role="dialog" aria-modal="true" aria-label="Walkthrough video">
+          <div className="modal-pop relative w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
+            <button autoFocus onClick={() => setOpen(false)} className="absolute right-3 top-3 z-10 flex h-11 w-11 items-center justify-center rounded-full border border-[#c9a24b]/50 bg-black/60 text-[#ecd28a] transition hover:bg-[#c9a24b] hover:text-black" aria-label="Close"><X /></button>
+            <div className="relative h-[60svh] overflow-hidden rounded-3xl ring-1 ring-[#c9a24b]/25 sm:h-[68svh]">
               <Image src={p.gallery[1] || p.image} alt="Sample walkthrough" fill sizes="100vw" className="pan360 object-cover" />
               <span className="absolute left-4 top-4 rounded-full bg-black/70 px-3.5 py-1.5 text-xs font-bold text-[#ecd28a]">SAMPLE WALKTHROUGH</span>
             </div>
             <p className="mt-4 text-center text-sm text-[#b8ab90]">Sample panoramic preview — a real walkthrough video will play here for live projects.</p>
           </div>
-        </div>, document.body
+        </div>
+        </ModalPortal>
       )}
     </>
   );

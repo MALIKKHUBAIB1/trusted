@@ -31,9 +31,9 @@ const PROPERTY_TYPES = [
 
 const STEPS = [
   { icon: ClipboardList, title: "Tell us what you need", text: "Location, budget, purpose — home, business or investment. A 10-minute conversation is enough to start." },
-  { icon: ListChecks, title: "Shortlisted options", text: "We curate verified options that match, with honest pros, cons and total cost breakup." },
-  { icon: Eye, title: "Visit & evaluate", text: "Guided site visits, document checks and neighbourhood walkthroughs before you decide." },
-  { icon: KeyRound, title: "Move forward with confidence", text: "Negotiation, paperwork and handover support until the keys are in your hand." },
+  { icon: ListChecks, title: "Buying assistance", text: "We identify properties that match your area, lifestyle and budget — with honest pros, cons and total cost breakup." },
+  { icon: Eye, title: "Convenient site visits", text: "Photos cannot give you the true feel of a property. We arrange guided visits so you can assess location and features yourself." },
+  { icon: KeyRound, title: "Home loan & documentation", text: "Finance and paperwork support, introductions to lenders, and help till registry and handover — move forward with confidence." },
 ];
 
 const AMENITIES = [
@@ -43,8 +43,8 @@ const AMENITIES = [
 ];
 
 const INSIGHTS = [
-  { tag: "Market Notes", title: "YEIDA & the Jewar airport corridor: what buyers should check first", img: "photo-1568605114967-8130f3a36994" },
-  { tag: "Buying Guide", title: "Plot vs apartment in Greater Noida: a practical comparison", img: "photo-1600585154340-be6161a56a0c" },
+  { tag: "Market Notes", title: "Mohali & the airport road corridor: what buyers should check first", img: "photo-1568605114967-8130f3a36994" },
+  { tag: "Buying Guide", title: "Plot vs apartment in Chandigarh: a practical comparison", img: "photo-1600585154340-be6161a56a0c" },
   { tag: "Checklist", title: "Documents to verify before booking any property", img: "photo-1600607687939-ce8a6c25118c" },
 ];
 
@@ -113,7 +113,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* YEIDA / Greater Noida highlights */}
+      {/* Chandigarh / Mohali highlights */}
       <section className="on-media relative overflow-hidden border-y border-[#c9a24b]/20">
         <Image src={settings.growthImage} alt="" fill sizes="100vw" className="object-cover" />
         <div className="absolute inset-0 bg-black/72" />
@@ -126,7 +126,7 @@ export default function Home() {
                 <div className="card-lift rounded-2xl border border-[#c9a24b]/30 bg-black/60 p-6 backdrop-blur">
                   <MapPin className="text-[#c9a24b]" size={24} />
                   <p className="mt-3 font-[family-name:var(--font-display)] text-lg font-bold text-[#f5efe3]">{x}</p>
-                  <Link href="/projects?city=YEIDA" className="mt-1 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#ecd28a]">View sample listings <ArrowRight size={15} /></Link>
+                  <Link href="/projects?city=Mohali" className="mt-1 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#ecd28a]">View sample listings <ArrowRight size={15} /></Link>
                 </div>
               </Reveal>
             ))}
@@ -157,7 +157,8 @@ export default function Home() {
 
       {/* property types / services */}
       <section id="services" className="mx-auto max-w-7xl scroll-mt-36 px-4 py-20 sm:px-6">
-        <SectionHead kicker={settings.propertyTypesKicker} title={<>{settings.propertyTypesTitle}</>} />
+        <SectionHead kicker={settings.propertyTypesKicker} title={<>{settings.propertyTypesTitle}</>}
+          sub="A one-stop shop to help you buy, sell or invest — buying assistance, convenient site visits, and home-loan and documentation support, so your property journey stays simple and stress-free." />
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {propertyTypes.map((t, i) => (
             <Reveal key={t.title} delay={i * 110}>
@@ -200,7 +201,8 @@ export default function Home() {
       {/* locations + why invest */}
       <section id="locations" className="mx-auto grid max-w-7xl scroll-mt-36 gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
         <div>
-          <SectionHead kicker={settings.locationsKicker} title={<>{settings.locationsTitle}</>} />
+          <SectionHead kicker={settings.locationsKicker} title={<>{settings.locationsTitle}</>}
+            sub="Browse properties in our key locations and consider what it would be like to live in each one — family house, city apartment or investment property." />
           <div className="mt-8 space-y-3">
             {pageCities.map((c, i) => (
               <Reveal key={c} delay={i * 110} variant="left">
@@ -246,6 +248,13 @@ export default function Home() {
               </Reveal>
             ))}
           </div>
+          <Reveal className="mt-10" variant="clip">
+            <div className="rounded-3xl border border-dashed border-[#c9a24b]/40 bg-black/40 px-6 py-10 text-center">
+              <p className="font-[family-name:var(--font-display)] text-2xl font-bold text-[#f5efe3]">Real experiences, trusted property connections</p>
+              <p className="mx-auto mt-2 max-w-xl text-sm text-[#b8ab90]">We publish only genuine testimonials from clients who have enquired with us — never invented reviews. Share your experience with us, and help the next buyer make an informed choice.</p>
+              <Link href="/testimonials" className="mt-4 inline-flex min-h-[44px] items-center gap-1.5 text-sm font-semibold text-[#ecd28a]">Read about client testimonials <ArrowRight size={15} /></Link>
+            </div>
+          </Reveal>
         </div>
       </section>
 
